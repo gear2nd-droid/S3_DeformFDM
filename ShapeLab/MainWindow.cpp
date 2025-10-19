@@ -810,7 +810,8 @@ void MainWindow::_updateFrameworkParameter() {
     else if (modelName == "CSquare2")       this->_setParameter(1, 7, HYBRID_SL_SR, 15.0, 8.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.2, 0.0);
 
     else if (modelName == "CSquare3")       this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 15.0, 15.0, 3.0, 0.5, 40.0, 30.0, 0.2, 0.0);
-    else if (modelName == "bunny_cut6")     this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 30.0, 7.0, 3.0, 1.5, 40.0, 30.0, 0.04, 0.0);
+    //else if (modelName == "bunny_cut6")     this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 30.0, 7.0, 3.0, 1.5, 40.0, 30.0, 0.04, 0.0);
+    else if (modelName == "bunny_cut6")     this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     //local SL weight = 2
     else if (modelName == "armadillo4")     this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 30.0, 15.0, 3.0, 1.0, 40.0, 40.0, 0.2, 0.0);
 
