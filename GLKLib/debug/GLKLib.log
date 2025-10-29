@@ -1,0 +1,71 @@
+﻿  Generate moc_predefs.h
+   Qt/MSBuild: 3.4.1.0
+  Reading Qt configuration (C:/Qt/Qt5.12.12/5.12.12/msvc2017_64/bin/qmake)
+   Qt: 5.12.12
+  Moc'ing GLKLib.h...
+  GLKGeometry.cpp
+  GLKGraph.cpp
+  GLKHeap.cpp
+  GLKLib.cpp
+  GLKMatrixLib.cpp
+  GLKNearestNeighbor.cpp
+  GLKObList.cpp
+  GLKRational.cpp
+  GLKSparseMatrix.cpp
+  GLKSparseMatrixDirectSolver.cpp
+  GLKSparseMatrixIterativeSolver.cpp
+  InteractiveTool.cpp
+  stdafx.cpp
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKMatrixLib.cpp(138,59): warning C4100: 'col': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKMatrixLib.cpp(161,57): warning C4100: 'col': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKMatrixLib.cpp(293,55): warning C4100: 'col': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKMatrixLib.cpp(305,46): warning C4100: 'row': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGraph.cpp(64,9): warning C4189: 'maxFlow': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGraph.cpp(68,17): warning C4189: 'node': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGraph.cpp(112,82): warning C4100: 'targetNode': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKSparseMatrixIterativeSolver.cpp(78,57): warning C4100: 'nmax': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKSparseMatrixIterativeSolver.cpp(362,120): warning C4100: 'itrnsp': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKSparseMatrixIterativeSolver.cpp(362,72): warning C4100: 'ija': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKGeometry.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKGeometry.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKGeometry.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.h(7,60): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'select_type' の左辺を無視します。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています GLKGeometry.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKCameraTool.h(9,62): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'camera_type' の左辺を無視します。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.h(7,60): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'select_type' の左辺を無視します。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKCameraTool.h(9,62): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'camera_type' の左辺を無視します。 (ソース ファイルをコンパイルしています InteractiveTool.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています GLKLib.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(105,68): warning C4100: 'event_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(105,44): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(138,68): warning C4100: 'event_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(138,44): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(186,68): warning C4100: 'event_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(186,44): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(235,68): warning C4100: 'event_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(235,44): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(277,69): warning C4100: 'event_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(277,45): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.cpp(338,9): warning C4189: 'selectNum': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(198,20): warning C4189: 'oldRange': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(228,12): warning C4189: 'f': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(399,52): warning C4100: 'bRefresh': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(402,11): warning C4189: 'oldRange': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(677,38): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(721,69): warning C4100: 'bFill': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(874,9): warning C4189: 'index': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.cpp(882,13): warning C4189: 'in': ローカル変数が初期化されましたが、参照されていません
+  moc_GLKLib.cpp
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+  GLKLib.vcxproj -> C:\Develop\Github\S3_DeformFDM\GLKLib\debug\GLKLib.lib

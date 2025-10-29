@@ -1,0 +1,7 @@
+﻿  Generate moc_predefs.h
+C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\Msbuild\Microsoft\VC\v160\Microsoft.CppCommon.targets(241,5): warning MSB8064: 項目 "GeneratedFiles\moc_predefs.h.cbt" のカスタム ビルドは成功しましたが、指定された依存関係 "c:\develop\github\s3_deformfdm\qmeshlib\generatedfiles\moc_predefs.h.cbt" が存在しません。これにより、インクリメンタル ビルドが正しく動作しなくなる可能性があります。
+C:\Program Files (x86)\Microsoft Visual Studio\2019\BuildTools\Msbuild\Microsoft\VC\v160\Microsoft.CppCommon.targets(241,5): warning MSB8065: 項目 "GeneratedFiles\moc_predefs.h.cbt" のカスタム ビルドは成功しましたが、指定された出力 "c:\develop\github\s3_deformfdm\qmeshlib\generatedfiles\debug\moc_predefs.h" が作成されていません。これにより、インクリメンタル ビルドが正しく動作しなくなる可能性があります。
+   Qt/MSBuild: 3.4.1.0
+  Reading Qt configuration (C:/Qt/Qt5.12.12/5.12.12/msvc2017_64/bin/qmake)
+   Qt: 5.12.12
+  QMeshLib.vcxproj -> C:\Develop\Github\S3_DeformFDM\QMeshLib\debug\QMeshLib.lib

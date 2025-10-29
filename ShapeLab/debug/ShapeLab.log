@@ -1,0 +1,211 @@
+﻿  Generate moc_predefs.h
+   Qt/MSBuild: 3.4.1.0
+  Reading Qt configuration (C:/Qt/Qt5.12.12/5.12.12/msvc2017_64/bin/qmake)
+   Qt: 5.12.12
+  Uic'ing MainWindow.ui...
+  Rcc'ing ShapeLab.qrc...
+  Moc'ing MainWindow.h...
+  DeformTet.cpp
+  Fabrication.cpp
+  FileIO.cpp
+  GcodeGeneration.cpp
+  Graph.cpp
+  IsoLayerGeneration.cpp
+  MainWindow.cpp
+  PrincipleStressField.cpp
+  SupportGeneration.cpp
+  heatMethod.cpp
+  heatmethodfield.cpp
+  main.cpp
+  toolpathGeneration.cpp
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています Graph.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています heatMethod.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\Graph.cpp(51,29): warning C4244: '引数': 'double' から 'const _Ty' への変換です。データが失われる可能性があります。
+          with
+          [
+              _Ty=int
+          ]
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています PrincipleStressField.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています PrincipleStressField.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています PrincipleStressField.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています IsoLayerGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています IsoLayerGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています IsoLayerGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatmethodfield.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatmethodfield.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatmethodfield.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています FileIO.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています PrincipleStressField.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatMethod.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatMethod.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています heatMethod.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています heatMethod.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています PrincipleStressField.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\FileIO.cpp(232,7): warning C4101: 'resultone': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています toolpathGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています GcodeGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています IsoLayerGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています heatmethodfield.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(48,35): warning C4267: 'return': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\FileIO.cpp(747,16): warning C4129: 'H': エスケープ シーケンスとして正しく認識されませんでした。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています SupportGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(205,32): warning C4101: 'nx': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(205,36): warning C4101: 'ny': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(205,40): warning C4101: 'nz': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています IsoLayerGeneration.cpp)
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています heatmethodfield.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています DeformTet.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\PrincipleStressField.cpp(19,8): warning C4189: 'p': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\PrincipleStressField.cpp(13,15): warning C4189: 'c': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(26,89): warning C4100: 'isoSurface': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(207,8): warning C4189: 'faceIndex': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています Fabrication.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(44,72): warning C4100: 'upHeight': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.h(31,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'S_type' の左辺を無視します。 (ソース ファイルをコンパイルしています main.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(817,97): warning C4100: 'isoSurface': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(1006,8): warning C4189: 'faceIndex': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(1453,58): warning C4100: 'bLayer': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(150,13): warning C4101: 't_face1': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(151,13): warning C4101: 't_edge': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(150,24): warning C4101: 't_face2': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\PrincipleStressField.cpp(364,6): warning C4189: 'initialGuessRegionNum': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\PrincipleStressField.cpp(506,6): warning C4189: 'initialGuessRegionNum': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\toolpathGeneration.cpp(254,26): warning C4101: 'pp': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\toolpathGeneration.cpp(416,87): warning C4100: 'singlePath': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(680,10): warning C4101: 'resultone': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(188,49): warning C4267: '=': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(245,38): warning C4101: 'pos': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(245,6): warning C4101: 'i': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(245,21): warning C4101: 'stIndex': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(245,16): warning C4101: 'num': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.h(31,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'S_type' の左辺を無視します。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\toolpathGeneration.cpp(1196,85): warning C4100: 'singlePath': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\FileIO.cpp(1008,9): warning C4101: 'pp': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\IsoLayerGeneration.cpp(1570,37): warning C4100: 'boundaryEdgeNum': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(323,9): warning C4189: 'range': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(329,9): warning C4189: 'n': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(350,6): warning C4189: 'cnum': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(345,9): warning C4189: 'minY': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(346,9): warning C4189: 'maxY': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(349,6): warning C4189: 'num': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(389,9): warning C4189: 'Yrange': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(385,9): warning C4189: 'Yav': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(390,9): warning C4189: 'Zrange': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(388,9): warning C4189: 'Xrange': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(384,9): warning C4189: 'Xav': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\heatMethod.cpp(386,9): warning C4189: 'Zav': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(650,22): warning C4553: '==': 式の結果が使用されていません。'=' を意図していますか?
+C:\Develop\Github\S3_DeformFDM\ShapeLab\FileIO.cpp(1166,20): warning C4101: 'heatField': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKCameraTool.h(9,62): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'camera_type' の左辺を無視します。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\InteractiveTool.h(7,60): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'select_type' の左辺を無視します。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(12,1): warning C4005: 'DEGREE_TO_ROTATE': マクロが再定義されました。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.h(18): message : 'DEGREE_TO_ROTATE' の以前の定義を確認してください (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(13,1): warning C4005: 'ROTATE_TO_DEGREE': マクロが再定義されました。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.h(19): message : 'ROTATE_TO_DEGREE' の以前の定義を確認してください (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKGeometry.h(493,28): warning C4267: 'return': 'size_t' から 'unsigned int' に変換しました。データが失われているかもしれません。 (ソース ファイルをコンパイルしています MainWindow.cpp)
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(311,8): warning C4189: 'p': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(306,15): warning C4189: 'c': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(354,8): warning C4189: 'p': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(348,15): warning C4189: 'c': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(407,46): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1375,7): warning C4101: 'resultone': ローカル変数は 1 度も使われていません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1588,4): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1658,2): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1744,48): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1780,48): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1816,48): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(2605,30): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(2664,30): warning C4267: '初期化中': 'size_t' から 'int' に変換しました。データが失われているかもしれません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(1813,34): warning C4146: 符号付きの値を代入する変数は、符号付き型にキャストしなければなりません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(2763,24): warning C4189: 'l': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(1052,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(1441,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3256,42): warning C4473: 'fprintf': 書式文字列として渡された引数が不足しています
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3256,42): message : プレースホルダーとそのパラメーターには 7 の可変個引数が必要ですが、6 が指定されています。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3256,42): message : 不足している可変個引数 7 が書式文字列 '%d' に必要です
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3065,80): warning C4189: 'E': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3068,20): warning C4189: 'rad_C': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(1494,48): warning C4100: 'initialGuess': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(1820,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(2141,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3346,10): warning C4189: 'T3_flag': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(3501,10): warning C4189: 'T3_flag': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(2366,73): warning C4100: 'modelHeight_y': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(2366,55): warning C4100: 'rot_theta': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(2366,39): warning C4100: 'rot_phi': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(2491,17): warning C4189: 'model': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(3076,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(4027,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(4348,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(4798,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(5133,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(5469,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.cpp(3559,16): warning C4189: 'minHeight': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(5995,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(6415,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(6776,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7290,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7657,16): warning C4189: 'Tetra': ローカル変数が初期化されましたが、参照されていません
+C:\Develop\Github\S3_DeformFDM\ShapeLab\FileIO.cpp(273): warning C4715: 'FileIO::_remove_allFile_in_Dir': 値を返さないコントロール パスがあります。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(8266,85): warning C4100: 'Tetra': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(8353,89): warning C4100: 'Tetra': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(65): warning C4700: 初期化されていないローカル変数 'centerXx' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(65): warning C4700: 初期化されていないローカル変数 'centerYy' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(65): warning C4700: 初期化されていないローカル変数 'centerZz' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\SupportGeneration.cpp(1416): warning C4715: 'SupportGeneration::_remove_allFile_in_Dir': 値を返さないコントロール パスがあります。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\GcodeGeneration.cpp(721): warning C4715: 'GcodeGeneration::_remove_allFile_in_Dir': 値を返さないコントロール パスがあります。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7726): warning C4700: 初期化されていないローカル変数 'centerXx' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7726): warning C4700: 初期化されていないローカル変数 'centerYy' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7726): warning C4700: 初期化されていないローカル変数 'centerZz' が使用されます
+C:\Develop\Github\S3_DeformFDM\ShapeLab\DeformTet.cpp(7752): warning C4700: 初期化されていないローカル変数 'm_bottom_height_temp' が使用されます
+  qrc_ShapeLab.cpp
+  moc_MainWindow.cpp
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(163,35): warning C4100: 'bVertexNormalShading': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,63): warning C4100: 'even_type': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\GLKLib\GLKLib.h(214,39): warning C4100: 'event': 引数は関数の本体部で 1 度も参照されません。
+C:\Develop\Github\S3_DeformFDM\QMeshLib\QMeshFace.h(19,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'face_type' の左辺を無視します。
+C:\Develop\Github\S3_DeformFDM\QMeshLib\PolygenMesh.h(24,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'mesh_type' の左辺を無視します。
+C:\Develop\Github\S3_DeformFDM\ShapeLab\MainWindow.h(31,2): warning C4091: 'typedef ': 変数が何も宣言されていないときは、'S_type' の左辺を無視します。
+  ShapeLab.vcxproj -> C:\Develop\Github\S3_DeformFDM\ShapeLab\debug\ShapeLab.exe
+  'pwsh.exe' is not recognized as an internal or external command,
+  operable program or batch file.
