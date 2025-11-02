@@ -128,7 +128,8 @@ void DeformTet::_moveModelup2ZeroHeight(QMeshPatch* patch){
 
 		double xx, yy, zz;
 		node->GetCoord3D(xx, yy, zz);
-		yy -= ymin;
+		//yy -= ymin;
+		zz -= zmin;
 
 		node->SetCoord3D(xx, yy, zz);
 		node->SetCoord3D_last(xx, yy, zz);
@@ -323,7 +324,8 @@ void DeformTet::_detectBottomTet(double threshold) {
 	for (GLKPOSITION pos = tetPatch->GetNodeList().GetHeadPosition(); pos != nullptr;) {
 		QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(pos);
 		double pp[3] = { 0 }; node->GetCoord3D(pp[0], pp[1], pp[2]);
-		if (pp[1] < minHight) minHight = pp[1];
+		//if (pp[1] < minHight) minHight = pp[1];
+		if (pp[2] < minHight) minHight = pp[2];
 	}
 
 	std::printf("The minume height: %f.\n", minHight);
@@ -331,7 +333,8 @@ void DeformTet::_detectBottomTet(double threshold) {
 	for (GLKPOSITION pos = tetPatch->GetNodeList().GetHeadPosition(); pos != nullptr;) {
 		QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(pos);
 		double pp[3] = { 0 }; node->GetCoord3D(pp[0], pp[1], pp[2]);
-		if (pp[1] < minHight + threshold) {
+		//if (pp[1] < minHight + threshold) {
+		if (pp[2] < minHight + threshold) {
 			node->isBottomNode = true;
 			//if (pp[2] > 0.0 && pp[0]>15.0) node->isBottomNode = true;
 		}
@@ -1891,12 +1894,14 @@ void DeformTet::runASAP_SupportLess_test3() {
 	// Define variables
 	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
 	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
+	std::vector<Eigen::Matrix3d> R_estimateList;
 	// Initialize variables
 	frame_Local_new.resize(tet_Num);
 	frame_Local_initial_inverse.resize(tet_Num);
 	frame_Local_initial.resize(tet_Num);
 	vector_X_Pos_Scale.resize(3);
 	vector_b.resize(3);
+	R_estimateList.resize(tet_Num);
 
 	for (int i = 0; i < 3; i++) {
 		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
@@ -1934,14 +1939,40 @@ void DeformTet::runASAP_SupportLess_test3() {
 
 		this->_detectOverhangFace();
 
+		// 各値の確認
+		std::vector<bool> flagBottom(tet_Num, false);
+		std::vector<bool> flagOverhang(tet_Num, false);
+		int idx = 0;
+		int cntBottom = 0;
+		int cntOverhang = 0;
+		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
+			QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
+			flagBottom[idx] = Tet->isBottomTet;
+			flagOverhang[idx] = Tet->isOverhangTet;
+			if (Tet->isBottomTet) cntBottom++;
+			if (Tet->isOverhangTet) cntOverhang++;
+			idx++;
+		}
+
 		//Calculate the fabrication energy of SupportLess case ()
 		this->_calFabricationEnergy_SupportLess();
+		FILE *fp;
+		fp = fopen("C:\\Develop\\Matlab\\S3_Deform\\deform.csv", "w");
+		for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
+			QMeshTetra* Tetra = tetraPatch_elementSet[i];
+			int fdx = Tetra->GetIndexNo();
+			fprintf(fp, "%d,%d,frame_Local_initial,%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf\n",
+				loop,-1,fdx,
+				frame_Local_initial[fdx](0,0), frame_Local_initial[fdx](0, 1), frame_Local_initial[fdx](0, 2), frame_Local_initial[fdx](0, 3),
+				frame_Local_initial[fdx](1, 0), frame_Local_initial[fdx](1, 1), frame_Local_initial[fdx](1, 2), frame_Local_initial[fdx](1, 3),
+				frame_Local_initial[fdx](2, 0), frame_Local_initial[fdx](2, 1), frame_Local_initial[fdx](2, 2), frame_Local_initial[fdx](2, 3));
+		}
 
 		for (int innerLoop = 0; innerLoop < m_innerLoopTime; innerLoop++) {
 
-#pragma omp parallel
+//#pragma omp parallel
 			{
-#pragma omp for 
+//#pragma omp for 
 				// local rotation and scaling operation (frame_Local_new)
 				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
 					QMeshTetra* Tetra = tetraPatch_elementSet[i];
@@ -1974,6 +2005,13 @@ void DeformTet::runASAP_SupportLess_test3() {
 						Tetra->R_estimate = R;
 						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
 						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
+						// log
+						fprintf(fp, "%d,%d,R1,%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf\n",
+							loop, innerLoop, fdx,
+							R(0,0), R(0, 1), R(0, 2), R(1, 0), R(1, 1), R(1, 2), R(2, 0), R(2, 1), R(2, 2),
+							frame_Local_new[fdx](0, 0), frame_Local_new[fdx](0, 1), frame_Local_new[fdx](0, 2), frame_Local_new[fdx](0, 3),
+							frame_Local_new[fdx](1, 0), frame_Local_new[fdx](1, 1), frame_Local_new[fdx](1, 2), frame_Local_new[fdx](1, 3),
+							frame_Local_new[fdx](2, 0), frame_Local_new[fdx](2, 1), frame_Local_new[fdx](2, 2), frame_Local_new[fdx](2, 3));
 					}
 
 					///// R2 //// Fabrication requirement (support less) /////
@@ -1990,6 +2028,18 @@ void DeformTet::runASAP_SupportLess_test3() {
 
 						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
 						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
+						// log
+						fprintf(fp, "%d,%d,R2,%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf\n",
+							loop, innerLoop, fdx,
+							whole_overhang_face_normal(0), whole_overhang_face_normal(1), whole_overhang_face_normal(2),
+							face_Normal_Dir(0), face_Normal_Dir(1), face_Normal_Dir(2),
+							Tetra->vectorField_4voxelOrder_now(0), Tetra->vectorField_4voxelOrder_now(1), Tetra->vectorField_4voxelOrder_now(2),
+							rotationMatrix(0, 0), rotationMatrix(0, 1), rotationMatrix(0, 2), 
+							rotationMatrix(1, 0), rotationMatrix(1, 1), rotationMatrix(1, 2), 
+							rotationMatrix(2, 0), rotationMatrix(2, 1), rotationMatrix(2, 2),
+							frame_Local_new[fdx](0, 0), frame_Local_new[fdx](0, 1), frame_Local_new[fdx](0, 2), frame_Local_new[fdx](0, 3),
+							frame_Local_new[fdx](1, 0), frame_Local_new[fdx](1, 1), frame_Local_new[fdx](1, 2), frame_Local_new[fdx](1, 3),
+							frame_Local_new[fdx](2, 0), frame_Local_new[fdx](2, 1), frame_Local_new[fdx](2, 2), frame_Local_new[fdx](2, 3));
 					}
 				}
 			}
@@ -2000,11 +2050,21 @@ void DeformTet::runASAP_SupportLess_test3() {
 			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
 				QMeshTetra* Tetra = tetraPatch_elementSet[i];
 				frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
+				R_estimateList[i] = Tetra->R_estimate;
+				fprintf(fp,"%d,%d,localEnd,%d,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf,%lf\n",
+					loop, innerLoop, i,
+					R_estimateList[i](0, 0), R_estimateList[i](0, 1), R_estimateList[i](0, 2),
+					R_estimateList[i](1, 0), R_estimateList[i](1, 1), R_estimateList[i](1, 2),
+					R_estimateList[i](2, 0), R_estimateList[i](2, 1), R_estimateList[i](2, 2),
+					frame_Local_new[i](0, 0), frame_Local_new[i](0, 1), frame_Local_new[i](0, 2), frame_Local_new[i](0, 3),
+					frame_Local_new[i](1, 0), frame_Local_new[i](1, 1), frame_Local_new[i](1, 2), frame_Local_new[i](1, 3),
+					frame_Local_new[i](2, 0), frame_Local_new[i](2, 1), frame_Local_new[i](2, 2), frame_Local_new[i](2, 3));
 			}
 			std::printf("Finish quaternion smooth calculation.\n");
 			
 			this->_get_energy_innerLoop_supportLess();
 		}
+		fclose(fp);
 
 		// Define variables
 		Eigen::SparseMatrix<double> matrix_A_4x;
@@ -2193,6 +2253,8 @@ void DeformTet::runASAP_SupportLess_test3() {
 // all overhang face of one tet element are considered
 void DeformTet::_detectOverhangFace() {
 
+	int cntOverhangFace = 0;
+
 	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
 		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
 
@@ -2204,8 +2266,10 @@ void DeformTet::_detectOverhangFace() {
 			normal.normalize();
 			double x = m_supportFreeAngle * 3.1415926 / 180;
 
-			if (-normal.dot(printDir) < -sin(x))
+			if (-normal.dot(printDir) < -sin(x)){
 				face->isOverhangFace = true;
+				cntOverhangFace++;
+			}
 		}
 	}
 
@@ -7961,11 +8025,16 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_supportLess(Eigen::Vector3d face_
 	Eigen::Vector3d sptFree_normal_2 = sptFree_rotation_2.matrix() * face_Normal_Dir;
 
 	Eigen::Vector3d sptFree_normal = Eigen::Vector3d::Zero();
+	Eigen::Vector3d bufVec = Tetra->vectorField_4voxelOrder_now.normalized();
 	double angel_n_nCandidate1 = acos(sptFree_normal_1.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
 	double angel_n_nCandidate2 = acos(sptFree_normal_2.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
 
-	if (angel_n_nCandidate1 < angel_n_nCandidate2) { sptFree_normal = sptFree_normal_1; }
-	else { sptFree_normal = sptFree_normal_2; }
+	if (angel_n_nCandidate1 < angel_n_nCandidate2) { 
+		sptFree_normal = sptFree_normal_1; 
+	}
+	else { 
+		sptFree_normal = sptFree_normal_2; 
+	}
 
 	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
 	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(sptFree_normal, this->printDir);

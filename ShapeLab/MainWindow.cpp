@@ -733,6 +733,7 @@ void MainWindow::_updateFrameworkParameter() {
     else if (modelName == "ring")           this->_setParameter(2, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 5.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     else if (modelName == "armadillo")      this->_setParameter(2, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 5.0, 40.0, 43.0, 0.0, 0.0);
     else if (modelName == "bunny")          this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
+    else if (modelName == "bunny_mine")          this->_setParameter(1, 1, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     else if (modelName == "bunny_cut")      this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     else if (modelName == "tube")           this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     else if (modelName == "curved_Bar")     this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);

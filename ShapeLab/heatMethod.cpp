@@ -72,6 +72,9 @@ void heatMethod::_createWeightMatrix() {
 
 	Eigen::MatrixXd VolumeMatrix_temp = Eigen::MatrixXd(num_nodes, num_nodes);
 
+	FILE* fp;
+	fp = fopen("C:\\Develop\\Matlab\\S3_Deform\\test_C.csv", "w");
+
 	for (GLKPOSITION tetPos = materialSpace->GetTetraList().GetHeadPosition(); tetPos;) {
 
 		QMeshTetra* tet = (QMeshTetra*)materialSpace->GetTetraList().GetNext(tetPos);
@@ -119,7 +122,10 @@ void heatMethod::_createWeightMatrix() {
 			else {
 				WeightMatrix.coeffRef(j, j) -= _weight;
 			}
-
+			fprintf(fp,"%d,%d,%d,%d,%lf,%lf,%lf,%lf\n", tet->GetIndexNo(), n, i, j, _weight, 
+				WeightMatrix.coeffRef(i, j), WeightMatrix.coeffRef(i, i), WeightMatrix.coeffRef(j, j));
+			fprintf(fp, "%d,%d,%d,%d,%lf,%lf,%lf,%lf\n", tet->GetIndexNo(), n, j, i, _weight,
+				WeightMatrix.coeffRef(j, i), WeightMatrix.coeffRef(i, i), WeightMatrix.coeffRef(j, j));
 		}
 
 		tet->CalVolume();
@@ -138,6 +144,7 @@ void heatMethod::_createWeightMatrix() {
 			}
 		}
 	}
+	fclose(fp);
 }
 
 double heatMethod::_getEdgeWeight(QMeshEdge* edge, QMeshTetra* tet) {
@@ -400,7 +407,8 @@ int heatMethod::_defineBouindaryNodes() {
 
 		double xx, yy, zz;
 		node->GetCoord3D(xx, yy, zz);
-		if ((yy < (minY + m_bottomHeight) )
+		//if ((yy < (minY + m_bottomHeight) )
+		if ((zz < (minZ + m_bottomHeight))
 			//&& (zz >0.0)&&(xx > 15.0)
 			)  /*node->isBoundary*/
 		{

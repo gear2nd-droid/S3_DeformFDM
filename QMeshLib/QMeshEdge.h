@@ -47,7 +47,9 @@ public:
 	int GetSharpFactor();
 
 	double CalLength();
-	double GetLength() {return m_edgeLength;};
+	double GetLength() {
+		return m_edgeLength;
+	};
 	double Cal2DLength();
 	double Get2DLength() {return m_edge2DLength;};
 

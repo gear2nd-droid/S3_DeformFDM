@@ -159,7 +159,8 @@ public:
 
 
 private:
-	Eigen::Vector3d printDir = { 0.0 ,1.0 ,0.0 };
+	//Eigen::Vector3d printDir = { 0.0 ,1.0 ,0.0 };
+	Eigen::Vector3d printDir = { 0.0 ,0.0 ,1.0 };
 
 	QMeshPatch* tetPatch = NULL;
 	std::vector<QMeshTetra*> tetraPatch_elementSet;
