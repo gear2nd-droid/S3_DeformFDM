@@ -7,7 +7,6 @@ using namespace Eigen;
 heatMethodField::heatMethodField(QMeshPatch* inputMesh)
 {
     surfaceMesh = inputMesh;
-    //genus = detectGenus();
     genus = 0;
 }
 
@@ -27,7 +26,6 @@ void heatMethodField::compBoundaryHeatKernel() {
         Node->boundaryValue = Node->geoFieldValue;
     }
 
-    //printf("--> Compute Boundary HEAT Field Finish\n");
 }
 
 void heatMethodField::compZigZagHeatKernel() {
@@ -41,7 +39,6 @@ void heatMethodField::compZigZagHeatKernel() {
         Node->zigzagValue = Node->geoFieldValue;
     }
 
-    //printf("--> Compute ZigZag HEAT Field Finish\n");
 }
 
 void heatMethodField::compZigZagFieldValue() {
@@ -53,10 +50,6 @@ void heatMethodField::compZigZagFieldValue() {
         direction[0] = -1.0; direction[2] = 1.0;}
     else { direction[0] = 1.0; direction[2] = 1.0;}
     ////temp_bunny use
-    //if (surfaceMesh->compatible_layer_Index >= 114
-    //    && surfaceMesh->compatible_layer_Index <= 140) {
-    //    direction[0] = 0.7; direction[2] = -1.0;
-    //}
     ////temp_armadillo use
     //if face has stessFilament_flag, direction will be updated
     // z-Dir of armadillo are larger than 0 to make it compatible
@@ -66,7 +59,6 @@ void heatMethodField::compZigZagFieldValue() {
         Face->printingDir = direction;
         if (surfaceMesh->isStressLayer) {
             Face->printingDir = Face->stessFilament_vector;
-            //std::cout << "\nFace->printingDir.\n" << Face->printingDir.transpose() << std::endl;
             if (Face->printingDir[2] < 0.0) Face->printingDir = -Face->printingDir;
         }
 
@@ -77,7 +69,6 @@ void heatMethodField::compZigZagFieldValue() {
         double dotProduct = Face->printingDir.dot(faceNorm);
         Eigen::Vector3d planeNorm = Face->printingDir - dotProduct * faceNorm;
         Face->printingDir = planeNorm.normalized();
-        //std::cout << "zigzag dir : " << Face->printingDir.transpose() << std::endl;
     }
 
     //temp use for yuming
@@ -93,32 +84,6 @@ void heatMethodField::compZigZagFieldValue() {
     this->scalarFieldCompute_zigzag();
 }
 
-//void heatMethodField::inputStressFieldValue() {
-//
-//    FILE* fp = fopen("../Model/Surface_Mesh/1700field.txt", "r");
-//    if (!fp) {
-//        printf("Can not open the data file - OFF File Import!\n"); return;
-//    }
-//
-//    Eigen::VectorXd fieldValue = Eigen::VectorXd::Zero(surfaceMesh->GetNodeNumber());
-//    char linebuf[256];
-//    int i = 0;
-//    while (true) {
-//        fgets(linebuf, 255, fp);
-//        if (feof(fp)) break;
-//        fieldValue(i) = atof(linebuf);
-//        i++;
-//    }
-//    fclose(fp);
-//
-//    int index = 0;
-//    for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//        QMeshNode* Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//        Node->zigzagValue = fieldValue(index); index++;
-//    }
-//
-//    printf("-- (heatMethodField) Finish input the stress field value !\n\n");
-//}
 
 void heatMethodField::_initBoundaryHeatKernel() {
     for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
@@ -150,8 +115,6 @@ void heatMethodField::_initZigZagHeatKernel() {
         direction[0] = 0.0; direction[2] = 1.0;
     }
 
-    //std::cout << surfaceMesh->patchName << ", " << "support mesh? " << surfaceMesh->is_SupportLayer << " , "
-        //<< direction[0] << " , " << direction[1] << " , " << direction[2] << std::endl;
 
     bool PCAorGiven_direction = false;
     if(PCAorGiven_direction)    this->planeCutSelection(NULL);
@@ -179,11 +142,8 @@ void heatMethodField::planeCutSelection(double direction[]) {
     Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eigenSolver(covariance, Eigen::ComputeEigenvectors);
     Eigen::Matrix3d eigenvectorsMatrix = eigenSolver.eigenvectors();
     Eigen::Vector3d eigenvalue = eigenSolver.eigenvalues();
-    //std::cout << "eigenvalue = " << std::endl << eigenvalue << std::endl;
-    //std::cout << "eigenvectorsMatrix = " << std::endl << eigenvectorsMatrix << std::endl;
 
     std::ptrdiff_t Maxindex;
-    //eigenvalue.maxCoeff(&index); //Max principle stress
     (eigenvalue.cwiseAbs()).maxCoeff(&Maxindex); //Max principle stress (ABS)
     cutDir = eigenvectorsMatrix.col(Maxindex);
 
@@ -208,7 +168,6 @@ void heatMethodField::planeCutSelection(double direction[]) {
         }
         if (side == 1 || side == 2) {
             Face->isIntersetwithPlane = true;
-            //std::cout << "Plane selected !" << std::endl;
         }
     }
 
@@ -304,11 +263,9 @@ void heatMethodField::heatMethodCompwithConstrain(Eigen::VectorXd& u) {
     // compute unit vector field X and divergence ∇.X
     Eigen::MatrixXd gradients(surfaceMesh->GetFaceNumber(), 3);
     computeVectorField(gradients, u);
-    //cout << gradients << endl;
 
     Eigen::VectorXd integratedDivs(surfaceMesh->GetNodeNumber());
     computeIntegratedDivergence(integratedDivs, gradients);
-    //cout << integratedDivs << endl;
 
     /*build the equation with constrain*/
     int vc = surfaceMesh->GetNodeNumber(); //constrained node number
@@ -378,168 +335,8 @@ void heatMethodField::heatMethodCompwithConstrain(Eigen::VectorXd& u) {
 
 //////////////////////////////
 /* Mesh processing function */
-//int heatMethodField::detectGenus() {
-//	int meshgenus = 0;
-//	int bNodeinprocessed = 0;
-//
-//	//get boundary node and install
-//	for (GLKPOSITION Pos = surfaceMesh->GetEdgeList().GetHeadPosition(); Pos;) {
-//		QMeshEdge *Edge = (QMeshEdge*)surfaceMesh->GetEdgeList().GetNext(Pos);
-//		if (Edge->IsBoundaryEdge()) {
-//			Edge->GetStartPoint()->isBoundaryNode = true;
-//			Edge->GetEndPoint()->isBoundaryNode = true;
-//		}
-//	}
-//	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//		QMeshNode *Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//		if (Node->isBoundaryNode)
-//		{
-//			bNodeinprocessed++; Node->processed = false;
-//		}
-//	}
-//
-//	//cout<<"boundary node num = "<<bNodeinprocessed<<endl;
-//
-//	if (bNodeinprocessed == 0) {
-//		std::cout << "This is a closed mesh! cannot used to generate tool path!" << std::endl;
-//		return 0;
-//	}
-//
-//	while (bNodeinprocessed != 0) {
-//		QMeshNode* startNode; //find the start node, should always be found
-//		for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//			startNode = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//			if (startNode->isBoundaryNode && startNode->processed == false) break;
-//		}
-//		startNode->processed = true;
-//		bNodeinprocessed--;
-//
-//		QMeshNode* nextNode; bool nNodeDetected;
-//		do {
-//			nNodeDetected = false;
-//			//Notice that, node->getnodelist won't return anything since we didn't install the information!
-//			for (GLKPOSITION Pos = startNode->GetEdgeList().GetHeadPosition(); Pos;) {
-//				QMeshEdge* connectEdge = (QMeshEdge*)startNode->GetEdgeList().GetNext(Pos);
-//				if (!connectEdge->IsBoundaryEdge()) continue;
-//
-//				nextNode = connectEdge->GetEndPoint();
-//				if (nextNode == startNode) nextNode = connectEdge->GetStartPoint();
-//
-//				if (nextNode->processed == false) {
-//					bNodeinprocessed--;
-//					nNodeDetected = true;
-//					nextNode->processed = true;
-//					startNode = nextNode;
-//					break;
-//				}
-//			}
-//		} while (nNodeDetected == true);
-//		meshgenus++;
-//	}
-//
-//	//std::cout<< "The boundary ring of this mesh is "<< meshgenus << std::endl <<std::endl;
-//	return meshgenus;
-//}
 
 /*we can input a plane equation to cut the given mesh for this function -- zty can be used later*/
-//void heatMethodField::planeCutSelection(double norm[]) {
-//
-//	Vector3d centroid; centroid << 0, 0, 0;
-//
-//	////compute the center of mesh as the plane cut position
-//	//for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//	//	QMeshNode *Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//	//	double pp[3]; Node->GetCoord3D(pp);
-//	//	for (int i = 0; i < 3; i++) centroid(i) += pp[i];
-//	//}
-//	//for (int i = 0; i < 3; i++) centroid(i) /= surfaceMesh->GetNodeNumber();
-//
-//	//   std::cout << "Center point = " << std::endl << centroid << std::endl;
-//	//   //Vector3d PCAdir; PCAdir << 1.0, 3.0, 0.0;
-//	Vector3d PCAdir; PCAdir << 1.0, 0.0, 0.0;
-//	PCAdir = PCAdir.normalized();
-//
-//	//compute tht PCA direction for the given mesh
-//	Eigen::MatrixXd points(surfaceMesh->GetNodeNumber(), 3);
-//	int index = 0;
-//	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//		QMeshNode *Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//		Node->GetCoord3D(points(index, 0), points(index, 1), points(index, 2));
-//		index++;
-//	}
-//
-//	Eigen::Vector3d means = points.colwise().mean();
-//
-//	centroid = means;
-//	//std::cout << "Center point = " << std::endl << centroid << std::endl;
-//
-//	// Subtract mean image from the data set to get mean centered data vector
-//	Eigen::MatrixXd U = points.rowwise() - means.transpose();
-//
-//	// Covariance matrix from the mean centered data matrix
-//	Eigen::MatrixXd covariance = (U.transpose() * U) / (double)(points.rows());
-//
-//	// Calculate eigenvectors
-//	Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eigenSolver(covariance, Eigen::ComputeEigenvectors);
-//	Eigen::Matrix3d eigenvectorsMatrix = eigenSolver.eigenvectors();
-//	Eigen::Vector3d eigenvalue = eigenSolver.eigenvalues();
-//
-//	//std::cout << "eigenvalue = " << std::endl << eigenvalue << std::endl;
-//	//std::cout << "eigenvectorsMatrix = " << std::endl << eigenvectorsMatrix << std::endl;
-//
-//	std::ptrdiff_t Maxindex;
-//	//eigenvalue.maxCoeff(&index); //Max principle stress
-//	(eigenvalue.cwiseAbs()).maxCoeff(&Maxindex); //Max principle stress (ABS)
-//
-//	PCAdir = eigenvectorsMatrix.col(Maxindex);
-//
-//	PCAdir << 1.0, 0.0, 0.0;
-//	if (norm != NULL) {
-//		for (int i = 0; i < 3; i++) PCAdir(i) = norm[i];
-//	}
-//	PCAdir.normalize();
-//
-//	/*Plane equation: Ax+By+Cz+D = 0, detect the intersect triangle*/
-//	double D = 0.0;
-//	for (int i = 0; i < 3; i++) D -= centroid(i) * PCAdir(i);
-//	for (GLKPOSITION Pos = surfaceMesh->GetFaceList().GetHeadPosition(); Pos;) {
-//		QMeshFace *Face = (QMeshFace*)surfaceMesh->GetFaceList().GetNext(Pos);
-//		Face->isIntersetwithPlane = false;
-//		int side = 0;
-//		for (int i = 0; i < 3; i++) {
-//			double pp[3];
-//			Face->GetNodeRecordPtr(i)->GetCoord3D(pp[0], pp[1], pp[2]);
-//			double planeDetect = PCAdir(0) * pp[0] + PCAdir(1) * pp[1] + PCAdir(2) * pp[2] + D;
-//			if (abs(planeDetect) < 0.00000001) std::cout << "special case!!!" << std::endl;
-//			if (planeDetect > 0) side++;
-//		}
-//		if (side == 1 || side == 2) {
-//			Face->isIntersetwithPlane = true;
-//			//std::cout << "Plane selected !" << std::endl;
-//		}
-//	}
-//
-//	/*set Initial Seed Point Value with their distance to the interset edge*/
-//	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-//		QMeshNode *Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-//		Node->geoFieldValue = 0.0;
-//		Node->selected = false;
-//	}
-//
-//	for (GLKPOSITION Pos = surfaceMesh->GetFaceList().GetHeadPosition(); Pos;) {
-//		QMeshFace *Face = (QMeshFace*)surfaceMesh->GetFaceList().GetNext(Pos);
-//		if (Face->isIntersetwithPlane) {
-//			for (int i = 0; i < 3; i++) {
-//				double pp[3];
-//				Face->GetNodeRecordPtr(i)->GetCoord3D(pp[0], pp[1], pp[2]);
-//				double planeDetect = PCAdir(0) * pp[0] + PCAdir(1) * pp[1] + PCAdir(2) * pp[2] + D;
-//				Face->GetNodeRecordPtr(i)->geoFieldValue = planeDetect;
-//				Face->GetNodeRecordPtr(i)->selected = true;
-//			}
-//		}
-//	}
-//
-//}
 
 
 //////////////////////////////////////////////////////
@@ -624,7 +421,6 @@ double heatMethodField::computeEdgeAngle
         cotB = v1.dot(v2) / v1.cross(v2).norm();
     }
     else cotB = 0;
-    //cout << "cotA = " << cotA << ", cotB = " << cotB << endl;
     return(0.5*(cotA + cotB));
 }
 
@@ -655,7 +451,6 @@ void heatMethodField::computeVectorField
             }
             gradient /= (2.0 * Face->CalArea());
             gradient.normalize();
-            //cout << gradient << endl;
             for (int i = 0; i < 3; i++) {
                 gradients(Face->GetIndexNo(), i) = -gradient(i);
             }
@@ -738,7 +533,6 @@ void heatMethodField::meshRefinement() {
     int nodeNum = surfaceMesh->GetNodeNumber() + surfaceMesh->GetEdgeNumber();
     int faceNum = surfaceMesh->GetFaceNumber() * 4;
 
-    //Eigen::VectorXd scalarField = Eigen::VectorXd::Zero(nodeNum);
 
     // build nodeNum and nodeTable - refinement
     float* nodeTable;
@@ -756,7 +550,6 @@ void heatMethodField::meshRefinement() {
         QMeshEdge* Edge = (QMeshEdge*)surfaceMesh->GetEdgeList().GetNext(Pos);
         double p1[3], p2[3];
         Edge->GetStartPoint()->GetCoord3D(p1[0],p1[1],p1[2]); Edge->GetEndPoint()->GetCoord3D(p2[0], p2[1], p2[2]);
-        //scalarField(index + surfaceMesh->GetNodeNumber()) = (Edge->GetStartPoint()->zigzagValue + Edge->GetEndPoint()->zigzagValue) / 2;
         for (int i = 0; i < 3; i++) nodeTable[(index + surfaceMesh->GetNodeNumber()) * 3 + i] = (float)((p1[i] + p2[i]) / 2);
         Edge->refineNodeIndex = index; index++;
     }
@@ -786,17 +579,10 @@ void heatMethodField::meshRefinement() {
     surfaceMesh->constructionFromVerFaceTable(nodeNum, nodeTable, faceNum, faceTable);
 
     //protect the stress field value
-    //index = 0;
-    //for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-    //    QMeshNode* Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-    //    Node->zigzagValue = scalarField(index); index++;
-    //}
-    //std::cout << surfaceMesh->GetNodeNumber() << std::endl;
   
     free(nodeTable);
     free(faceTable);
 
-    //std::cout << "--> Refine Mesh Finish (one time)" << std::endl;
 }
 
 bool heatMethodField::scalarFieldCompute_zigzag() {
@@ -850,7 +636,6 @@ bool heatMethodField::scalarFieldCompute_zigzag() {
     ATA = Parameter.transpose() * Parameter;
     Eigen::SparseLU <Eigen::SparseMatrix<double>> Solver;
 
-    //Solver.compute(ATA);
     Solver.analyzePattern(ATA);
     Solver.factorize(ATA);
     if (Solver.info() != Eigen::Success) {

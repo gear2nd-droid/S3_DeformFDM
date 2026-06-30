@@ -30,7 +30,6 @@ void toolpathGeneration::_input_remeshed_init_slimSupport_layers(PolygenMesh* m_
 	for (int i = 0; i < remeshedLayer_FileCell.size(); i++)
 	{
 		sprintf(file_Dir, "%s%s%s", remeshed_isoLayer_dir.c_str(), "/", remeshedLayer_FileCell[i].data());
-		//cout << file_Dir << endl;
 
 		QMeshPatch* slice = new QMeshPatch;
 		slice->SetIndexNo(m_isoLayerSet->GetMeshList().GetCount()); //index begin from 0
@@ -52,12 +51,7 @@ void toolpathGeneration::_input_remeshed_init_slimSupport_layers(PolygenMesh* m_
 		std::string::size_type qq = remeshedLayer_FileCell[i].find('.');
 		slice->splitIndex = stoi(remeshedLayer_FileCell[i].substr(q + 1, qq - 1));
 
-		//std::cout << p << " " << pp << " " << q << " " << qq << std::endl;
 
-		/*std::cout << "remeshedLayer_FileCell[i]: " << remeshedLayer_FileCell[i] 
-			<< " layer index: " << slice->GetIndexNo()
-			<< " layer compatible index: " << slice->compatible_layer_Index 
-			<< " layer split index: " << slice->splitIndex << std::endl;*/
 
 		slice->inputOBJFile(file_Dir);
 	}
@@ -70,15 +64,11 @@ void toolpathGeneration::_getFileName_Set(std::string dirctory, std::vector<std:
 	DIR* dp;
 	struct dirent* ep;
 	std::string fullDir = dirctory;
-	//cout << fullDir << endl;
 	dp = opendir(fullDir.c_str());
-	//dp = opendir("../Waypoints");
 
 	if (dp != NULL) {
 		while (ep = readdir(dp)) {
-			//cout << ep->d_name << endl;
 			if ((std::string(ep->d_name) != ".") && (std::string(ep->d_name) != "..")) {
-				//cout << ep->d_name << endl;
 				fileNameCell.push_back(std::string(ep->d_name));
 			}
 		}
@@ -91,7 +81,6 @@ void toolpathGeneration::_getFileName_Set(std::string dirctory, std::vector<std:
 	std::vector<std::string> copy_fileNameCell = fileNameCell;
 	for (int i = 0; i < copy_fileNameCell.size(); i++) {
 
-		//std::cout << copy_fileNameCell[i] << std::endl;
 
 		int layerFile_Ind = -1;
 		std::string::size_type q = copy_fileNameCell[i].find('_');
@@ -101,122 +90,7 @@ void toolpathGeneration::_getFileName_Set(std::string dirctory, std::vector<std:
 	}
 }
 
-void toolpathGeneration::generate_all_toolPath() {
 
-	if (toolpath_Width <= 0.0 || toolpath_Distance <= 0.0){
-
-		std::cout << "width or distance is zero!" << std::endl;
-		return;
-	}
-
-	int layerNum = m_isoLayerSet->GetMeshList().GetCount();
-	std::vector<QMeshPatch*> sliceVector(layerNum);
-	std::vector<QMeshPatch*> toolpathVector(layerNum);
-
-	int tempInd = 0;
-	for (GLKPOSITION posMesh = m_isoLayerSet->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
-		QMeshPatch* layer = (QMeshPatch*)m_isoLayerSet->GetMeshList().GetNext(posMesh);
-
-		sliceVector[tempInd] = layer;
-		tempInd++;
-	}
-
-#pragma omp parallel
-	{
-#pragma omp for  
-		for (int i = 0; i < sliceVector.size(); i++) {
-
-			/* ---- Generate boundary heat field ---- */
-			QMeshPatch* layer = sliceVector[i];
-			heatMethodField* heatField_layer = new heatMethodField(layer);
-
-			//heatField_layer->meshRefinement();
-			heatField_layer->compBoundaryHeatKernel();
-			delete heatField_layer;
-			/* ---- END ---- */
-
-			QMeshPatch* singlePath = this->generate_each_bundaryToolPath(layer);
-			this->resampleToolpath(singlePath);
-			
-			if (singlePath != NULL) {
-				if (layer->is_SupportLayer) {
-					singlePath->is_SupportLayer = layer->is_SupportLayer;
-				}
-				singlePath->compatible_layer_Index = layer->compatible_layer_Index;
-				singlePath->attached_Layer = layer;
-			}
-
-			toolpathVector[layer->GetIndexNo()] = singlePath;
-		}
-	}
-
-	std::cout << "\nThe number means Toolpath i is NULL, skip it." << std::endl;
-	for (int i = 0; i < layerNum; i++) {
-
-		if ((i + 1) % 100 == 0) std::cout << std::endl;
-		if (toolpathVector[i] != NULL) std::cout << ".";
-		else std::cout << i;
-
-		if (toolpathVector[i] != NULL) {
-			QMeshPatch* singlePath = toolpathVector[i];
-			singlePath->SetIndexNo(i);
-			m_toolPathSet->GetMeshList().AddTail(singlePath);
-		}
-	}
-	std::cout << std::endl;
-}
-
-QMeshPatch* toolpathGeneration::generate_each_bundaryToolPath(QMeshPatch* surfaceMesh) {
-
-	int curveNum = autoComputeTPathNum(surfaceMesh, true); int boundaryTp_num = 3;
-
-	if (curveNum > 100) {
-		std::cout << "layer = " << surfaceMesh->GetIndexNo() << " high curve num " << curveNum << "." << std::endl;
-	}
-	if (curveNum <= 0 || curveNum > 100) { return NULL; }
-	
-	if (curveNum < boundaryTp_num)	curveNum = boundaryTp_num; // small layers needs at lest 3 rings of boundary loop
-	std::vector<double> isoValue(curveNum);// store all isoValue
-	double deltaIsoValue = 1.0 / curveNum; // deltaIsoValue in [0-1]
-	QMeshPatch* singlePath = new QMeshPatch;
-
-	for (int i = 0; i < curveNum; i++) {
-
-		isoValue[i] = (i + 0.5) * deltaIsoValue;
-		//build isonode with each isoValue without linkage
-		generateBoundaryIsoNode(singlePath, surfaceMesh, isoValue[i]);
-
-		if (singlePath->GetNodeNumber() == 0)
-			std::cout << "Warning! the boundary toolpath contains no isonode!" << std::endl;  //means no node in singlePath
-	}
-
-	//DEBUG
-	//for (GLKPOSITION Pos = singlePath->GetNodeList().GetHeadPosition(); Pos;) {
-	//	QMeshNode* thisNode = (QMeshNode*)singlePath->GetNodeList().GetNext(Pos);
-	//	std::cout << thisNode->GetIndexNo() << std::endl;
-	//}
-	//
-
-	double min_isoValue = isoValue[0];
-	double max_isoValue = isoValue[curveNum - 1];
-	double startIsoValue;
-	//choose printing direction (inner -> outside(true)) or inverse(false)
-	bool growDirction = true;
-	if (growDirction)	startIsoValue = min_isoValue;
-	else startIsoValue = max_isoValue;
-	linkEachIsoNode(singlePath, startIsoValue);
-
-	//DEBUG
-	/*for (GLKPOSITION posEdge = singlePath->GetEdgeList().GetHeadPosition(); posEdge != nullptr;) {
-		QMeshEdge* Edge = (QMeshEdge*)singlePath->GetEdgeList().GetNext(posEdge);
-		std::cout << "start Node " << Edge->GetStartPoint()->GetIndexNo() << " end Node " << Edge->GetEndPoint()->GetIndexNo() << std::endl;
-	}*/
-	//END
-
-	//printf("--> Bundary Toolpath Generation Finish\n");
-
-	return singlePath;
-}
 
 //true->boundary; false->zigzag
 int toolpathGeneration::autoComputeTPathNum(QMeshPatch* surfaceMesh, bool boundaryORzigzag) {
@@ -264,7 +138,6 @@ int toolpathGeneration::autoComputeTPathNum(QMeshPatch* surfaceMesh, bool bounda
 			}
 		}
 		isoPointNum(i) = index;
-		//std::cout << "isovalue " << isoValue << " layer has " << index << " points" << std::endl;
 	}
 
 	//fix bug
@@ -273,7 +146,6 @@ int toolpathGeneration::autoComputeTPathNum(QMeshPatch* surfaceMesh, bool bounda
 
 		node_coord3D_sum += isoPoint[i].sum();
 	}
-	//std::cout << surfaceMesh->GetIndexNo() << " " << node_coord3D_sum << std::endl;
 	if (fabs(node_coord3D_sum) < 1e-5) return 0;
 
 
@@ -288,21 +160,12 @@ int toolpathGeneration::autoComputeTPathNum(QMeshPatch* surfaceMesh, bool bounda
 			}
 		}
 	}
-	//std::cout << distance << std::endl; // return the number of cut
 	return floor(distance.sum() / distanceTPath); 
 }
 
 void toolpathGeneration::generateBoundaryIsoNode(QMeshPatch* singlePath, QMeshPatch* surfaceMesh, double isoValue) {
 
 	//when the node iso-value is equal to surface value, add this eps.
-	/*double eps = 1.0e-5;
-	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-		if (fabs(Node->boundaryValue - isoValue) < eps) {
-			if (Node->boundaryValue > isoValue) Node->boundaryValue = isoValue + eps;
-			else Node->boundaryValue = isoValue - eps;
-		}
-	}*/
 
 	//----build the node and install back to the "singlePath"
 	for (GLKPOSITION Pos = surfaceMesh->GetEdgeList().GetHeadPosition(); Pos;) {
@@ -349,11 +212,6 @@ void toolpathGeneration::generateBoundaryIsoNode(QMeshPatch* singlePath, QMeshPa
 void toolpathGeneration::linkEachIsoNode(QMeshPatch* singlePath, double startIsoValue) {
 
 	/*DEGUG*/
-	//for (GLKPOSITION Pos = singlePath->GetNodeList().GetHeadPosition(); Pos;) {
-	//	QMeshNode* thisNode = (QMeshNode*)singlePath->GetNodeList().GetNext(Pos);
-	//	std::cout << "thisNode->connectTPathProcessed = " << thisNode->connectTPathProcessed 
-	//		<< " thisNode->isoValue = " << thisNode->isoValue << std::endl;
-	//}
 	/*END*/
 
 	// Method 1: find the First Node(boundFirstNode) which is nearest with x axis
@@ -374,16 +232,6 @@ void toolpathGeneration::linkEachIsoNode(QMeshPatch* singlePath, double startIso
 	QMeshNode* boundFirstNode = X_nearestFirstNode;
 	boundFirstNode->connectTPathProcessed = true;
 
-	// Method 2: get a First Node(boundFirstNode) to start the toolPath (randomly)
-	//QMeshNode* boundFirstNode = nullptr;
-	//for (GLKPOSITION Pos = singlePath->GetNodeList().GetHeadPosition(); Pos;) {
-	//	QMeshNode* thisNode = (QMeshNode*)singlePath->GetNodeList().GetNext(Pos);
-	//	if (thisNode->connectTPathProcessed == false && startIsoValue == thisNode->isoValue) {
-	//		thisNode->connectTPathProcessed = true;
-	//		boundFirstNode = thisNode;
-	//		break;
-	//	}
-	//}
 
 	// protect output
 	if (boundFirstNode == NULL) std::cout << "Cannot find the start point!, please check." << std::endl;
@@ -468,7 +316,6 @@ QMeshNode* toolpathGeneration::findNextBoundaryToolPath(QMeshNode* sNode, QMeshP
 		eNode->connectTPathProcessed = true;
 		return eNode; 
 	}else {
-		//std::cout<<"Error, the next node is not found!"<<std::endl;
 		return nullptr;
 	}
 }
@@ -477,13 +324,11 @@ QMeshEdge* toolpathGeneration::buildNewEdgetoQMeshPatch(QMeshPatch* patch, QMesh
 
 	QMeshEdge* isoEdge = new QMeshEdge;
 
-	//std::cout << "start Node " << startNode->GetIndexNo() << " end Node " << endNode->GetIndexNo() << std::endl;
 
 	isoEdge->SetStartPoint(startNode);
 	isoEdge->SetEndPoint(endNode);
 
 	isoEdge->SetMeshPatchPtr(patch);
-	//isoEdge->SetIndexNo(patch->GetEdgeList().GetCount() + 1);
 	isoEdge->SetIndexNo(patch->GetEdgeList().GetCount());
 
 	(startNode->GetEdgeList()).AddTail(isoEdge);
@@ -616,10 +461,6 @@ void toolpathGeneration::resampleToolpath(QMeshPatch* patch) {
 	}
 
 	////DEBUG
-	//std::cout << "---------------------------------- " << std::endl;
-	//for (int i = 0; i < toolpath_NodeSet.size(); i++) {
-	//	std::cout << "Node " << toolpath_NodeSet[i]->GetIndexNo() << std::endl;
-	//}
 	////END
 
 	//rebuild the edge
@@ -627,225 +468,8 @@ void toolpathGeneration::resampleToolpath(QMeshPatch* patch) {
 	for (int i = 0; i < ( toolpath_NodeSet.size() - 1); i++)
 		buildNewEdgetoQMeshPatch(patch, toolpath_NodeSet[i], toolpath_NodeSet[i + 1]);
 
-	//printf("--> Resample Toolpath Finish\n");
 }
 
-//void toolpathGeneration::output_toolpath(PolygenMesh* toolPath, bool onORoff) {
-//
-//	if (!onORoff) return;
-//
-//	std::string TOOLPATH_waypoint_dir = "../DataSet/TOOL_PATH/";
-//	this->_remove_allFile_in_Dir(TOOLPATH_waypoint_dir);
-//	std::string CURVED_layer_dir = "../DataSet/CURVED_LAYER/";
-//	this->_remove_allFile_in_Dir(CURVED_layer_dir);
-//
-//	std::vector<QMeshPatch*> toolpath_list;
-//
-//	std::vector<QMeshPatch*> layer_list;
-//
-//	int min_CompatibleLayer_ind = 1000000; int max_CompatibleLayer_ind = -1000000;
-//	for (GLKPOSITION Pos = toolPath->GetMeshList().GetHeadPosition(); Pos;) {
-//		QMeshPatch* each_toolpath = (QMeshPatch*)toolPath->GetMeshList().GetNext(Pos);
-//
-//		if (each_toolpath->compatible_layer_Index > max_CompatibleLayer_ind)
-//			max_CompatibleLayer_ind = each_toolpath->compatible_layer_Index;
-//
-//		if (each_toolpath->compatible_layer_Index < min_CompatibleLayer_ind)
-//			min_CompatibleLayer_ind = each_toolpath->compatible_layer_Index;
-//	}
-//
-//	for (int i = min_CompatibleLayer_ind; i <= max_CompatibleLayer_ind; i++) {
-//
-//		bool find_Support;
-//		if (toolpath_list.size() == 0) find_Support = true;
-//		else find_Support = toolpath_list.back()->is_SupportLayer;
-//
-//		// get split num of layer/toolpath i
-//		int splitNum = _getSplitNumber_with_CompatibleLayer_ind(i, toolPath, find_Support);
-//
-//		for (int j = 0; j < splitNum; j++) {
-//			QMeshPatch* founded_toolpath = _getToolpath_with_CompatibleLayer_ind(i, toolPath, find_Support);
-//		
-//			if (founded_toolpath != NULL) {	
-//				toolpath_list.push_back(founded_toolpath); 
-//				layer_list.push_back(founded_toolpath->attached_Layer);
-//				//std::cout << "founded_toolpath: " << founded_toolpath->compatible_layer_Index << std::endl;
-//			}
-//			find_Support = !find_Support;
-//		}
-//	}
-//
-//	//protection code
-//	int toolpath_Num = toolPath->GetMeshList().GetCount();
-//	std::cout << "toolpath_Num: " << toolpath_Num << std::endl;
-//	if (toolpath_list.size() != toolpath_Num) {
-//		std::cout << "toolpath_list.size(): " << toolpath_list.size() << std::endl;
-//		std::cout << "Error: toolpath number is not same with toolpath list. please check" << std::endl;
-//		return;
-//	}
-//
-//	//output waypoints
-//	for (int i = 0; i < toolpath_list.size(); i++) {
-//
-//		QMeshPatch* each_toolpath = toolpath_list[i];
-//
-//		std::string eachToolpath_dir;
-//		if (each_toolpath->is_SupportLayer) {
-//			eachToolpath_dir = TOOLPATH_waypoint_dir + std::to_string(i) + "S.txt";
-//		}
-//		else {
-//			eachToolpath_dir = TOOLPATH_waypoint_dir + std::to_string(i) + ".txt";
-//		}
-//
-//		//std::cout << "Output File: " << TOOLPATH_dir << std::endl;
-//
-//		std::ofstream toolpathFile(eachToolpath_dir);
-//
-//		double pp[3]; double n[3];
-//		QMeshEdge* sEdge = (QMeshEdge*)each_toolpath->GetEdgeList().GetHead(); // the first Edge of Toolpath
-//		QMeshNode* sNode = sEdge->GetStartPoint();
-//		sNode->GetCoord3D(pp[0], pp[1], pp[2]); sNode->GetNormal(n[0], n[1], n[2]);
-//		toolpathFile << pp[0] << " " << pp[1] << " " << pp[2] << " " << n[0] << " " << n[1] << " " << n[2] << std::endl;
-//
-//		for (GLKPOSITION posEdge = each_toolpath->GetEdgeList().GetHeadPosition(); posEdge != nullptr;) {
-//			QMeshEdge* Edge = (QMeshEdge*)each_toolpath->GetEdgeList().GetNext(posEdge);
-//
-//			//std::cout << "start Node " << Edge->GetStartPoint()->GetIndexNo() << " end Node " << Edge->GetEndPoint()->GetIndexNo() << std::endl;
-//
-//			QMeshNode* eNode = Edge->GetStartPoint();
-//			if (eNode == sNode) eNode = Edge->GetEndPoint();
-//
-//			eNode->GetCoord3D(pp[0], pp[1], pp[2]); eNode->GetNormal(n[0], n[1], n[2]);
-//			toolpathFile << pp[0] << " " << pp[1] << " " << pp[2] << " " << n[0] << " " << n[1] << " " << n[2] << std::endl;
-//
-//			sNode = eNode;
-//		}
-//		toolpathFile.close();
-//	}
-//	std::cout << "Finish output toolpath into : " << ".. / DataSet / TOOL_PATH /" << std::endl;
-//
-//	//output initial and slimmed support layer
-//	for (int i = 0; i < layer_list.size(); i++) {
-//
-//		QMeshPatch* each_layer = layer_list[i];
-//
-//		std::string eachLayer_dir;
-//		if (each_layer->is_SupportLayer) {
-//			eachLayer_dir = CURVED_layer_dir + std::to_string(i) + "S.obj";
-//		}
-//		else {
-//			eachLayer_dir = CURVED_layer_dir + std::to_string(i) + ".obj";
-//		}
-//
-//		//std::cout << "Output File: " << TOOLPATH_dir << std::endl;
-//
-//		std::ofstream layer_str(eachLayer_dir);
-//		int index = 0; double pp[3];
-//		for (GLKPOSITION posNode = each_layer->GetNodeList().GetHeadPosition(); posNode != nullptr;) {
-//			QMeshNode* node = (QMeshNode*)each_layer->GetNodeList().GetNext(posNode);
-//			node->GetCoord3D(pp[0], pp[1], pp[2]);
-//			layer_str << "v " << pp[0] << " " << pp[1] << " " << pp[2] << std::endl;
-//			index++; node->SetIndexNo(index);
-//		}
-//		for (GLKPOSITION posFace = each_layer->GetFaceList().GetHeadPosition(); posFace != nullptr;) {
-//			QMeshFace* face = (QMeshFace*)each_layer->GetFaceList().GetNext(posFace);
-//			layer_str << "f " << face->GetNodeRecordPtr(0)->GetIndexNo()
-//				<< " " << face->GetNodeRecordPtr(1)->GetIndexNo()
-//				<< " " << face->GetNodeRecordPtr(2)->GetIndexNo() << std::endl;
-//		}
-//		layer_str.close();
-//	}
-//	std::cout << "Finish output layers into : " << ".. / DataSet / CURVED_LAYER /" << std::endl;
-//}
-//
-//QMeshPatch* toolpathGeneration::_getToolpath_with_CompatibleLayer_ind(
-//	int compatibleLayer_ind, PolygenMesh* toolPath, bool find_Support) {
-//
-//	QMeshPatch* founded_toolpath = NULL;
-//
-//	for (GLKPOSITION Pos = toolPath->GetMeshList().GetHeadPosition(); Pos;) {
-//		QMeshPatch* each_toolpath = (QMeshPatch*)toolPath->GetMeshList().GetNext(Pos);
-//
-//		if (each_toolpath->compatible_layer_Index == compatibleLayer_ind) {
-//			if (each_toolpath->is_SupportLayer == find_Support) {
-//				if (!each_toolpath->isInstalled_toolpath) {
-//					founded_toolpath = each_toolpath;
-//					each_toolpath->isInstalled_toolpath = true;
-//					break;
-//				}
-//			}
-//		}
-//	}
-//
-//	return founded_toolpath;
-//}
-//
-//int toolpathGeneration::_getSplitNumber_with_CompatibleLayer_ind(
-//	int compatibleLayer_ind, PolygenMesh* toolPath, bool isSupport) {
-//
-//	int splitNumber = 0;
-//
-//	for (GLKPOSITION Pos = toolPath->GetMeshList().GetHeadPosition(); Pos;) {
-//		QMeshPatch* each_toolpath = (QMeshPatch*)toolPath->GetMeshList().GetNext(Pos);
-//
-//		if (each_toolpath->compatible_layer_Index == compatibleLayer_ind) {
-//			if (each_toolpath->is_SupportLayer == isSupport) {
-//
-//				splitNumber++;
-//			}
-//		}
-//	}
-//
-//	return splitNumber;
-//}
-//
-//int toolpathGeneration::_remove_allFile_in_Dir(std::string dirPath) {
-//
-//	struct _finddata_t fb;   //find the storage structure of the same properties file.
-//	std::string path;
-//	intptr_t    handle;
-//	int  resultone;
-//	int   noFile;            // the tag for the system's hidden files
-//
-//	noFile = 0;
-//	handle = 0;
-//
-//	path = dirPath + "/*";
-//
-//	handle = _findfirst(path.c_str(), &fb);
-//
-//	//find the first matching file
-//	if (handle != -1)
-//	{
-//		//find next matching file
-//		while (0 == _findnext(handle, &fb))
-//		{
-//			// "." and ".." are not processed
-//			noFile = strcmp(fb.name, "..");
-//
-//			if (0 != noFile)
-//			{
-//				path.clear();
-//				path = dirPath + "/" + fb.name;
-//
-//				//fb.attrib == 16 means folder
-//				if (fb.attrib == 16)
-//				{
-//					_remove_allFile_in_Dir(path);
-//				}
-//				else
-//				{
-//					//not folder, delete it. if empty folder, using _rmdir instead.
-//					remove(path.c_str());
-//				}
-//			}
-//		}
-//		// close the folder and delete it only if it is closed. For standard c, using closedir instead(findclose -> closedir).
-//		// when Handle is created, it should be closed at last.
-//		_findclose(handle);
-//		return 0;
-//	}
-//}
 
 // hybrid toolpath generation
 // use heat source for zigzag also
@@ -868,10 +492,6 @@ void toolpathGeneration::generate_all_hybrid_toolPath() {
 		sliceVector[tempInd] = layer;
 		tempInd++;
 	}
-
-	//tempUse : for armadillo stress toolpath generation
-	if (false) this->_importStressField4toolpathGeneration();
-
 
 #pragma omp parallel
 	{
@@ -951,10 +571,6 @@ QMeshPatch* toolpathGeneration::generate_each_hybrid_bundaryToolPath(QMeshPatch*
 		std::cout << "Warning! the boundary toolpath contains no isonode!" << std::endl;  //means no node in singlePath
 
 	//DEBUG
-	//for (GLKPOSITION Pos = singlePath->GetNodeList().GetHeadPosition(); Pos;) {
-	//	QMeshNode* thisNode = (QMeshNode*)singlePath->GetNodeList().GetNext(Pos);
-	//	std::cout << thisNode->GetIndexNo() << std::endl;
-	//}
 
 	double min_isoValue = isoValue_boundary[curveNum - boundaryTp_num];
 	double max_isoValue = isoValue_boundary[curveNum - 1];
@@ -966,15 +582,9 @@ QMeshPatch* toolpathGeneration::generate_each_hybrid_bundaryToolPath(QMeshPatch*
 	linkEachIsoNode(singlePath, startIsoValue);
 
 	//DEBUG
-	/*for (GLKPOSITION posEdge = singlePath->GetEdgeList().GetHeadPosition(); posEdge != nullptr;) {
-		QMeshEdge* Edge = (QMeshEdge*)singlePath->GetEdgeList().GetNext(posEdge);
-		std::cout << "start Node " << Edge->GetStartPoint()->GetIndexNo() << " end Node " << Edge->GetEndPoint()->GetIndexNo() << std::endl;
-	}*/
 	//END
 
 	if (only_boundary) return singlePath;
-	//return singlePath;
-	//printf("--> Bundary Toolpath Generation Finish\n");
 
 
 	/*Zigzag toolpath generation*/
@@ -1249,7 +859,6 @@ QMeshNode* toolpathGeneration::findNextZigzagToolPath(QMeshNode* sNode, QMeshPat
 		return eNode;
 	}
 	else {
-		//std::cout<<"Error, the next node is not found!"<<std::endl;
 		return nullptr;
 	}
 }
@@ -1351,170 +960,9 @@ void toolpathGeneration::smoothingIsoSurface() {
 	std::cout << "----------------------------------" << std::endl;
 }
 
-void toolpathGeneration::_importStressField4toolpathGeneration() {
 
-	Eigen::MatrixXd stressFieldSet = this->_read_stressField();
-	//give the stressField vector to face center
-	for (GLKPOSITION posMesh = m_isoLayerSet->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
-		QMeshPatch* each_layer = (QMeshPatch*)m_isoLayerSet->GetMeshList().GetNext(posMesh);
 
-		std::vector<QMeshFace*> layer_FaceSet(each_layer->GetFaceNumber());
-		int tempInd = 0;
-		for (GLKPOSITION posFace = each_layer->GetFaceList().GetHeadPosition(); posFace != nullptr;) {
-			QMeshFace* face = (QMeshFace*)each_layer->GetFaceList().GetNext(posFace);
 
-			layer_FaceSet[tempInd] = face;
-			tempInd++;
-		}
-
-		//std::cout << "layer_FaceSet.size()" << layer_FaceSet.size() << std::endl;
-
-#pragma omp parallel
-		{
-#pragma omp for  
-			for (int i = 0; i < layer_FaceSet.size(); i++) {
-				QMeshFace* face = layer_FaceSet[i];
-
-				this->_findStressVector(face, stressFieldSet);
-				this->_getFaceNeighbor(face);
-			}
-		}
-
-		//printf("step1\n");
-
-		for (int smoothLoop = 0; smoothLoop < 2000; smoothLoop++) {
-			for (GLKPOSITION posFace = each_layer->GetFaceList().GetHeadPosition(); posFace != nullptr;) {
-				QMeshFace* face = (QMeshFace*)each_layer->GetFaceList().GetNext(posFace);
-
-				//if (face->stessFilament_flag) continue;
-				for (int i = 0; i < face->neighFace.size(); i++) {
-					face->stessFilament_vector += face->neighFace[i]->stessFilament_vector;
-				}
-				face->stessFilament_vector.normalize();
-			}
-		}
-		//printf("step2:smooth\n");
-
-		//for (int i = 0; i < layer_FaceSet.size(); i++) {
-		//	QMeshFace* face = layer_FaceSet[i];
-		//	if (face->stessFilament_flag)
-		//		std::cout << "face stressVector" << face->stessFilament_vector.transpose() << std::endl;
-		//}
-		//is or not critical layer with stress concern
-		for (GLKPOSITION posFace = each_layer->GetFaceList().GetHeadPosition(); posFace != nullptr;) {
-			QMeshFace* face = (QMeshFace*)each_layer->GetFaceList().GetNext(posFace);
-
-			if (face->stessFilament_flag == true) {
-				each_layer->isStressLayer = true;
-				//printf("\nface: %d\n", face->GetIndexNo());
-				//break;
-			}
-		}
-		//printf("step3\n");
-
-		//printf("layer: %d\n", each_layer->GetIndexNo());
-	}
-
-}
-
-Eigen::MatrixXd toolpathGeneration::_read_stressField() {
-
-	char filename[1024];
-	//bunny_cut6
-	std::sprintf(filename, "%s%s%s", "../DataSet/fabricationTest/test_stressField/", "armadillo4", "_stressField.txt");
-	std::cout << "\nStress Field is read from:\n" << filename << std::endl;
-
-	FILE* fp;   char linebuf[256];  int i_temp = 0;
-	fp = fopen(filename, "r");
-	if (!fp) {
-		printf("===============================================\n");
-		printf("Can not open the data file 1!\n");
-		printf("===============================================\n");
-	}
-	//get the line number!
-	while (1) { // right read CODE !!!
-		fgets(linebuf, 255, fp);
-		if (feof(fp)) break;
-		i_temp++;
-	}
-	fclose(fp);
-	int criticalEle_Num = i_temp;
-	Eigen::MatrixXd stressFieldSet = Eigen::MatrixXd::Zero(criticalEle_Num, 6);
-
-	fp = fopen(filename, "r");
-	if (!fp) {
-		printf("===============================================\n");
-		printf("Can not open the data file 2!\n");
-		printf("===============================================\n");
-	}
-	float xx, yy, zz, length, tau_x, tau_y, tau_z, color_x, color_y, color_z;
-	i_temp = 0;
-	while (1) { // right read CODE !!!
-		fgets(linebuf, 255, fp);
-		if (feof(fp)) break;
-		sscanf(linebuf, "%f,%f,%f,%f,%f,%f,%f,%f,%f,%f\n",
-			&xx, &yy, &zz, &length, &tau_x, &tau_y, &tau_z, &color_x, &color_y, &color_z);
-		stressFieldSet.row(i_temp) << xx, yy, zz, tau_x, tau_y, tau_z;
-		i_temp++;
-	}
-	fclose(fp);
-	//std::cout << stressFieldSet << std::endl;
-
-	return stressFieldSet;
-}
-
-void toolpathGeneration::_findStressVector(QMeshFace* face, Eigen::MatrixXd& stressFieldSet) {
-
-	Eigen::Vector3d centorPos = { 0.0,0.0,0.0 };
-	face->CalCenterPos();
-	face->GetCenterPos(centorPos[0], centorPos[1], centorPos[2]);
-
-	Eigen::Vector3d nearest_stressVector_pos = { 0.0,0.0,0.0 };
-	double minDist = 9999999.9;
-	for (int i = 0; i < stressFieldSet.rows(); i++) {
-
-		Eigen::Vector3d temp_stressVector_pos
-			= { stressFieldSet(i,0),stressFieldSet(i,1),stressFieldSet(i,2) };
-		double tempDist = (centorPos - temp_stressVector_pos).norm();
-		if (tempDist > 5.0) continue;
-		if (tempDist < minDist) {
-			minDist = tempDist;
-			face->stessFilament_flag = true;
-			if (stressFieldSet(i, 5) > 0.0) {
-				face->stessFilament_vector
-					= { stressFieldSet(i,3),stressFieldSet(i,4),stressFieldSet(i,5) };
-			}
-			else {
-				face->stessFilament_vector
-					= { -stressFieldSet(i,3),-stressFieldSet(i,4),-stressFieldSet(i,5) };
-			}
-		}
-	}
-	if (face->stessFilament_vector[0] == 0 && face->stessFilament_vector[1] == 0 && face->stessFilament_vector[2] == 0) {
-
-	}
-	else{
-	
-		//std::cout << "face index " << face->GetIndexNo() << std::endl;
-		//std::cout << "the stress vector on face is " << face->stessFilament_vector.transpose() << std::endl;
-	}
-}
-
-void toolpathGeneration::_getFaceNeighbor(QMeshFace* face) {
-
-	for (int i = 0; i < 3; i++) {
-		QMeshFace* temp_leftFace = face->GetEdgeRecordPtr(i+1)->GetLeftFace();
-		QMeshFace* temp_rightFace = face->GetEdgeRecordPtr(i+1)->GetRightFace();
-		if (temp_leftFace == NULL || temp_rightFace == NULL) continue;
-		QMeshFace* NeighbourFace = NULL;
-		if (temp_leftFace == face) NeighbourFace = temp_rightFace;
-		else NeighbourFace = temp_leftFace;
-		if (NeighbourFace == NULL) std::cout << "error: neighbor face is NULL!" << std::endl;
-		face->neighFace.push_back(NeighbourFace);
-		if (face->neighFace.size() == 0 || face->neighFace.size() > 3)
-			std::cout << "neighFace size error!" << std::endl;
-	}
-}
 
 void toolpathGeneration::calToolPath_length(QMeshPatch* patch) {
 	if (patch == NULL) return;
@@ -1532,7 +980,6 @@ void toolpathGeneration::calToolPath_length(QMeshPatch* patch) {
 			Edge->isSpecialShow = true;
 	}
 
-	//std::cout << "total_length = " << total_length << std::endl;
 }
 
 

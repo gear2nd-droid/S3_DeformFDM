@@ -8,9 +8,6 @@ public:
 	~DeformTet();
 
 	// general operation for all cases
-	/*void initial(PolygenMesh* polygenMesh_TetModel, int loopTime, 
-		double criticalTet_weight, double neighborScale_weight, 
-		double regularScale_weight, double globalSmooth_weight, int caseType);*/
 	void initial(PolygenMesh* polygenMesh_TetModel,
 		int outer_loopTime, int inner_loopTime,
 		double criticalTet_weight_SL, double criticalTet_weight_SR,
@@ -30,23 +27,14 @@ public:
 	bool preProcess_4StrengthReinforcement();
 	bool preProcess_4SurfaceQuality(bool fucSwitch);
 	// main function of ASAP
-	void runASAP_SupportLess(bool initialGuess);
-	void runASAP_SupportLess_test(bool initialGuess);
-	void runASAP_SupportLess_test2(bool initialGuess);
 	void runASAP_SupportLess_test3();
-	void runASAP_StrengthReinforcement();
 	void runASAP_StrengthReinforcement_test(); //--> for testing new method
 
-	void runASAP_SurfaceQuality();
 	void runASAP_SurfaceQuality_test();
-	void runASAP_SurfaceQuality_test2();
 
-	void runASAP_Hybrid_SL_SQ();
-	void runASAP_Hybrid_SL_SQ_test();
 	void runASAP_Hybrid_SL_SQ_test2();
 
 	void runASAP_Hybrid_SR_SQ();
-	void runASAP_Hybrid_SR_SQ_test();
 
 	void runASAP_Hybrid_SL_SR();
 
@@ -55,9 +43,6 @@ public:
 	void postProcess();
 
 	//
-	bool preProcess_4StrengthReinforcement_stressLine();
-	void runASAP_StrengthReinforcement_stressLine();
-	void delete_selected_ele_stress_line();
 
 private:
 	void _index_initial(QMeshPatch* patch, bool is_TetMesh);
@@ -82,18 +67,11 @@ private:
 	void _get_energy_innerLoop_strengthReinforcement();
 	void _calFabricationEnergy_SurfaceQuality();
 	void _get_energy_innerLoop_surfaceQuality();
-	void _globalQuaternionSmooth1(); //keep only the quaternion of critical tet
 		void _globalQuaternionSmooth1_supportLess(); // only for supportLess case
 		void _globalQuaternionSmooth1_surfaceQuality(); // only for surface quality
 		void _globalQuaternionSmooth1_strengthReinforcement(); // only for strength reinforcement
-	void _globalQuaternionSmooth2(); //keep all of the quaternion
-	void _globalQuaternionSmooth3(); //consider the concavity of rotation
 	void _globalQuaternionSmooth4(); //add the weighting of surface keep region (horizontal and vertical)
-	void _globalQuaternionSmooth4_withoutBottom(); // without bottom constraints
 	void _cal_virtual_Vfield();
-	void _concavityDetection();
-	bool _cal_2FaceAngle(QMeshTetra* hostTet, QMeshFace* eachFace,
-		QMeshTetra* followTet, double& angle_2face);
 	int _intersect3D_SegmentPlane(
 		Eigen::Vector3d Segment_P0, Eigen::Vector3d Segment_P1,
 		Eigen::Vector3d Plane_V0, Eigen::Vector3d Plane_Nor,
@@ -117,16 +95,12 @@ private:
 		Eigen::Vector3d normal, QMeshTetra* Tetra, QMeshFace* criticalFace, bool update_coverFlag);
 	//local rotation (strength-reinforcement)
 	Eigen::Matrix3d _cal_rotationMatrix_strengthReinforcement(Eigen::Vector3d principal_Stress_Dir);
-	Eigen::Matrix3d _cal_rotationMatrix_strengthReinforcement_stressLine(
-		Eigen::Vector3d principal_Stress_Dir, QMeshTetra* Tetra);
 	//local rotation (support-less and surface-quality)
 	Eigen::Matrix3d _cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFace_normal_new, QMeshTetra* Tetra);
 	//local ratation (strength-reinforcement and surface-quality)
 	Eigen::Matrix3d _cal_rotationMatrix_SR_SQ(
 		Eigen::Vector3d principal_Stress_Dir, Eigen::Vector3d keptFace_normal, QMeshTetra* Tetra);
 	//local ratation (support-less and strength-reinforcement)
-	Eigen::Matrix3d _cal_rotationMatrix_SL_SR(
-		Eigen::Vector3d overhangFace_normal, Eigen::Vector3d principal_Stress_Dir, QMeshTetra* Tetra);
 	Eigen::Matrix3d _cal_rotationMatrix_SL_SR_Iter(
 		Eigen::Vector3d overhangFace_normal, Eigen::Vector3d principal_Stress_Dir,QMeshTetra* Tetra);
 	Eigen::Matrix3d _cal_rotationMatrix_SL_SR_Iter(
@@ -136,11 +110,6 @@ private:
 	double _get_critcalTet_Weight(QMeshTetra* Tetra);
 	double _get_globalSmooth_keepWeight(QMeshTetra* Tetra);
 
-	bool _intersect3D_plane_plane(
-		Eigen::Vector3d n1, double d1, Eigen::Vector3d n2, double d2,
-		Eigen::Vector3d& node, Eigen::Vector3d& vec);
-	bool _intersect3D_line_sphere(Eigen::Vector3d O, Eigen::Vector3d T,
-		Eigen::Vector3d Center, double R, double& mu1, double& mu2);
 
 	void _giveBoundary_OverhangTet_stressInfo();
 	Eigen::Vector3d _projection_vector2Plane(

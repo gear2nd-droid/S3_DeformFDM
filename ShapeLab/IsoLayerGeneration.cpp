@@ -235,11 +235,6 @@ QMeshPatch* IsoLayerGeneration::_generatesingleIsoSurface(double isoValue, Polyg
 
 			}
 			////test the sorting
-			//cout << Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])) << endl;
-			//for (int i = 0; i < 4; i++) {
-			//	cout << FaceList[i]->installedIsoEdge->GetStartPoint()->GetIndexNo() << " , " <<
-			//		FaceList[i]->installedIsoEdge->GetEndPoint()->GetIndexNo() << endl;	
-			//}
 
 			QMeshEdge* midEdge1 = new QMeshEdge;
 			midEdge1->isMiddleEdge1 = true;
@@ -260,9 +255,6 @@ QMeshPatch* IsoLayerGeneration::_generatesingleIsoSurface(double isoValue, Polyg
 				else std::cout << "Wrong case 2" << std::endl;
 			}
 
-			/*cout << "The midEdge" <<count << "- "<<midEdge1->GetStartPoint()->GetIndexNo() << " , " <<
-			midEdge1->GetEndPoint()->GetIndexNo() << endl;
-			cout << endl;*/
 
 
 			QMeshEdge* midEdge2 = new QMeshEdge;
@@ -286,22 +278,7 @@ QMeshPatch* IsoLayerGeneration::_generatesingleIsoSurface(double isoValue, Polyg
 				else std::cout << "Wrong case 2" << std::endl;
 			}
 
-			/*cout << "The midEdge" <<count << "- "<<midEdge2->GetStartPoint()->GetIndexNo() << " , " <<
-			midEdge2->GetEndPoint()->GetIndexNo() << endl;
-			cout << endl;*/
 
-			//midEdge2->SetStartPoint(FaceList[0]->installedIsoEdge->GetEndPoint());
-			/*
-			bool dir = false;
-			if (FaceList[2]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-			|| FaceList[2]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetEndPoint()) {
-			midEdge2->SetEndPoint(FaceList[2]->installedIsoEdge->GetStartPoint());
-			dir = true;
-			}
-			else if(FaceList[2]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-			|| FaceList[2]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetEndPoint())
-			midEdge2->SetEndPoint(FaceList[2]->installedIsoEdge->GetEndPoint());
-			else cout << "Error!" << endl;*/
 
 			QMeshEdge* midEdge;
 
@@ -383,13 +360,7 @@ QMeshPatch* IsoLayerGeneration::_generatesingleIsoSurface(double isoValue, Polyg
 			layer->GetEdgeList().AddTail(midEdge);
 
 
-			/*midEdge1->SetMeshPatchPtr(layer);
-			midEdge1->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-			layer->GetEdgeList().AddTail(midEdge1);*/
 
-			//midEdge2->SetMeshPatchPtr(layer);
-			//midEdge2->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-			//layer->GetEdgeList().AddTail(midEdge2);
 
 
 
@@ -456,764 +427,9 @@ void IsoLayerGeneration::smoothingIsoSurface(PolygenMesh* isoSurface) {
 	}
 }
 
-//void IsoLayerGeneration::outputSurfaceMesh(PolygenMesh* isoSurface, bool isRun) {
-//
-//	if (!isRun) return;
-//
-//	std::string unremeshed_isoLayer_dir = "../DataSet/remesh_operation/layers_unremeshed/";
-//	this->_remove_allFile_in_Dir(unremeshed_isoLayer_dir);
-//
-//	for (GLKPOSITION posMesh = isoSurface->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
-//		QMeshPatch* each_layer = (QMeshPatch*)isoSurface->GetMeshList().GetNext(posMesh);
-//
-//		std::string LAYER_dir = unremeshed_isoLayer_dir + std::to_string(each_layer->GetIndexNo()) 
-//														+ "_C" + std::to_string(each_layer->GetIndexNo())
-//														+ "_M";
-//		_output_OneSurfaceMesh(each_layer, LAYER_dir);
-//	}
-//	std::cout << "Finish output layers into : " << ".. / DataSet / remesh_operation / layers_unremeshed /" << std::endl;
-//}
-//
-//void IsoLayerGeneration::output_split_SurfaceMesh(PolygenMesh* isoSurface, bool isRun) {
-//
-//	if (!isRun) return;
-//
-//	std::string unremeshed_isoLayer_dir = "../DataSet/remesh_operation/layers_unremeshed/";
-//	this->_remove_allFile_in_Dir(unremeshed_isoLayer_dir);
-//
-//	for (GLKPOSITION posMesh = isoSurface->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
-//		QMeshPatch* each_layer = (QMeshPatch*)isoSurface->GetMeshList().GetNext(posMesh);
-//
-//		std::string LAYER_dir = unremeshed_isoLayer_dir + std::to_string(each_layer->GetIndexNo())
-//			+ "_C" + std::to_string(each_layer->GetIndexNo())
-//			+ "_M";
-//
-//		std::vector<QMeshPatch*>  each_layer_splited;
-//		bool if_split = this->_splitSingleSurfacePatch_detect(each_layer);
-//
-//		if (if_split) {
-//			_splitSingleSurfacePatch_splitmesh(each_layer, each_layer_splited);
-//			for (int i = 0; i < each_layer_splited.size(); i++) {
-//				this->_output_OneSurfaceMesh(each_layer_splited[i], (LAYER_dir + "_" + std::to_string(i)));
-//			}
-//
-//		}
-//		else this->_output_OneSurfaceMesh(each_layer, (LAYER_dir + "_0"));
-//
-//	}
-//	std::cout << "Finish output layers into : " << ".. / DataSet / remesh_operation / layers_unremeshed /" << std::endl;
-//}
-//
-//int IsoLayerGeneration::_remove_allFile_in_Dir(std::string dirPath) {
-//
-//	struct _finddata_t fb;   //find the storage structure of the same properties file.
-//	std::string path;
-//	intptr_t    handle;
-//	int  resultone;
-//	int   noFile;            // the tag for the system's hidden files
-//
-//	noFile = 0;
-//	handle = 0;
-//
-//	path = dirPath + "/*";
-//
-//	handle = _findfirst(path.c_str(), &fb);
-//
-//	//find the first matching file
-//	if (handle != -1)
-//	{
-//		//find next matching file
-//		while (0 == _findnext(handle, &fb))
-//		{
-//			// "." and ".." are not processed
-//			noFile = strcmp(fb.name, "..");
-//
-//			if (0 != noFile)
-//			{
-//				path.clear();
-//				path = dirPath + "/" + fb.name;
-//
-//				//fb.attrib == 16 means folder
-//				if (fb.attrib == 16)
-//				{
-//					_remove_allFile_in_Dir(path);
-//				}
-//				else
-//				{
-//					//not folder, delete it. if empty folder, using _rmdir instead.
-//					remove(path.c_str());
-//				}
-//			}
-//		}
-//		// close the folder and delete it only if it is closed. For standard c, using closedir instead(findclose -> closedir).
-//		// when Handle is created, it should be closed at last.
-//		_findclose(handle);
-//		return 0;
-//	}
-//}
-//
-//void IsoLayerGeneration::_output_OneSurfaceMesh(QMeshPatch* isoSurface, std::string path) {
-//
-//	double pp[3];
-//	path += ".obj";
-//	std::ofstream nodeSelection(path);
-//
-//	int index = 0;
-//	for (GLKPOSITION posNode = isoSurface->GetNodeList().GetHeadPosition(); posNode != nullptr;) {
-//		QMeshNode* node = (QMeshNode*)isoSurface->GetNodeList().GetNext(posNode);
-//		node->GetCoord3D(pp[0], pp[1], pp[2]);
-//		nodeSelection << "v " << pp[0] << " " << pp[1] << " " << pp[2] << std::endl;
-//		index++; node->SetIndexNo(index);
-//	}
-//	for (GLKPOSITION posFace = isoSurface->GetFaceList().GetHeadPosition(); posFace != nullptr;) {
-//		QMeshFace* face = (QMeshFace*)isoSurface->GetFaceList().GetNext(posFace);
-//		nodeSelection << "f " << face->GetNodeRecordPtr(0)->GetIndexNo()
-//			<< " " << face->GetNodeRecordPtr(1)->GetIndexNo()
-//			<< " " << face->GetNodeRecordPtr(2)->GetIndexNo() << std::endl;
-//	}
-//	nodeSelection.close();
-//}
 
-bool IsoLayerGeneration::planeCutSurfaceMesh_delete(QMeshPatch* surfaceMesh) {
 
-	//printf("--- begin cut the mesh by convex hull plane \n\n");
 
-	int cutFaceCase[3][9] = {
-		{ 1,4,5,1,2,4,4,3,5 },
-		{ 1,4,5,4,2,5,2,3,5 },
-		{ 1,4,5,4,2,5,1,5,3 } };
-
-	// Plane equation: Ax+By+Cz+D = 0
-	Eigen::Vector3d PlaneDir; double D = 0.0;
-	PlaneDir << 0.0, -1.0, 0.0;
-
-	//--------------------------------------------------------------
-	/* pre-process to compute node-plane distance*/
-
-	int positiveNodeNum = 0; int negativeNodeNum = 0;
-
-	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-		Eigen::Vector3d pp; Node->GetCoord3D(pp(0), pp(1), pp(2));
-		Node->nodePlaneDis = pp.dot(PlaneDir) + D;
-
-		if (Node->nodePlaneDis > 0) {
-			positiveNodeNum++; Node->SetIndexNo(-1);
-		}
-		else {
-			Node->SetIndexNo(negativeNodeNum); negativeNodeNum++; // node index start from 0
-		}
-	}
-
-	if (positiveNodeNum == 0) return true; //do not do anything
-	else if (negativeNodeNum == 0) {
-		//surfaceMesh->ClearAll();
-		return false; //delete this layer
-	}
-	//--------------------------------------------------------------
-	/* detect the intersect edge, build intersect node*/
-
-	int cutNodeIndex = 0;
-	for (GLKPOSITION Pos = surfaceMesh->GetEdgeList().GetHeadPosition(); Pos;) {
-		QMeshEdge* thisEdge = (QMeshEdge*)surfaceMesh->GetEdgeList().GetNext(Pos);
-
-		double a = thisEdge->GetStartPoint()->nodePlaneDis;
-		double b = thisEdge->GetEndPoint()->nodePlaneDis;
-		if (a * b > 0) continue;
-
-		double alpha = fabs(a) / fabs(b - a);
-		double p1[3], p2[3], pp[3];
-		thisEdge->GetStartPoint()->GetCoord3D(p1[0], p1[1], p1[2]);
-		thisEdge->GetEndPoint()->GetCoord3D(p2[0], p2[1], p2[2]);
-
-		for (int j = 0; j < 3; j++)
-			pp[j] = (1.0 - alpha) * p1[j] + alpha * p2[j];
-
-		QMeshNode* isoNode = new QMeshNode;
-		isoNode->SetMeshPatchPtr(surfaceMesh);
-		isoNode->SetCoord3D(pp[0], pp[1], pp[2]);
-
-		//std::cout << pp[0] << "," << pp[1] << "," << pp[2] << std::endl;
-
-		surfaceMesh->GetNodeList().AddTail(isoNode);
-		isoNode->planeCutNewNode = true;
-
-		isoNode->SetIndexNo(negativeNodeNum + cutNodeIndex); // index start from 0
-		cutNodeIndex++;
-
-		thisEdge->intersectNodeIndex = isoNode->GetIndexNo(); // if exist, the node index will large than 0
-	}
-	//std::cout << "finish generate the cutting node" << std::endl;
-
-	///* Build topology */
-
-	// -- node table
-	float* nodeTable;
-	int nodeNum = surfaceMesh->GetNodeNumber() - positiveNodeNum;
-	nodeTable = (float*)malloc(sizeof(float) * nodeNum * 3);
-
-	for (GLKPOSITION Pos = surfaceMesh->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)surfaceMesh->GetNodeList().GetNext(Pos);
-		if (Node->GetIndexNo() < 0) continue; //delete those face have node on the left plane
-		double pp[3]; Node->GetCoord3D(pp[0], pp[1], pp[2]);
-		for (int i = 0; i < 3; i++) nodeTable[Node->GetIndexNo() * 3 + i] = (float)pp[i];
-
-		//std::cout << pp[0] << "," << pp[1] << "," << pp[2] << std::endl;
-
-	}
-
-	// -- face table
-	int faceNum = 0;
-	for (GLKPOSITION Pos = surfaceMesh->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* face = (QMeshFace*)surfaceMesh->GetFaceList().GetNext(Pos);
-
-		int face_posNodeNum = 0;
-		for (int i = 0; i < 3; i++) {
-			if (face->GetNodeRecordPtr(i)->nodePlaneDis > 0) face_posNodeNum++;
-		}
-		if (face_posNodeNum == 0 || face_posNodeNum == 2) faceNum += 1;
-		else if (face_posNodeNum == 1) faceNum += 2;
-	}
-
-	unsigned int* faceTable;
-	faceTable = (unsigned int*)malloc(sizeof(unsigned int) * faceNum * 3);
-
-	int faceNodeIndex = 0;
-	for (GLKPOSITION Pos = surfaceMesh->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* face = (QMeshFace*)surfaceMesh->GetFaceList().GetNext(Pos);
-
-		int face_posNodeNum = 0;
-		for (int i = 0; i < 3; i++) {
-			if (face->GetNodeRecordPtr(i)->nodePlaneDis > 0) face_posNodeNum++;
-		}
-
-		if (face_posNodeNum == 3) continue;
-		else if (face_posNodeNum == 0) {
-			for (int i = 0; i < 3; i++)
-				faceTable[faceNodeIndex + i] = face->GetNodeRecordPtr(i)->GetIndexNo();
-			faceNodeIndex += 3; continue;
-		}
-
-		int nodeIndexArray[5] = { 0 }; int noCutEdgeIndex = -1; int cutEdgeIndex = 0;
-		for (int i = 0; i < 3; i++)
-			nodeIndexArray[i] = face->GetNodeRecordPtr(i)->GetIndexNo();
-		for (int i = 0; i < 3; i++) {
-			if (face->GetEdgeRecordPtr(i + 1)->intersectNodeIndex < 0) {
-				noCutEdgeIndex = i; continue;
-			}
-			else {
-				nodeIndexArray[3 + cutEdgeIndex] = face->GetEdgeRecordPtr(i + 1)->intersectNodeIndex;
-				cutEdgeIndex++;
-			}
-		}
-
-		if (face_posNodeNum == 1) {
-
-			int positiveNodeIndex = -1;
-			for (int i = 0; i < 3; i++) {
-				if (face->GetNodeRecordPtr(i)->nodePlaneDis > 0) positiveNodeIndex = i;
-			}
-
-			for (int i = 0; i < 3; i++) { //case
-				if (noCutEdgeIndex == i) {
-
-					int addFaceIndex = 0;
-					for (int j = 0; j < 3; j++) { //face
-
-						bool keepThisFace = true;
-						for (int k = 0; k < 3; k++) {
-							int currentNodeIndex = cutFaceCase[i][3 * j + k] - 1;
-							if (currentNodeIndex == positiveNodeIndex) keepThisFace = false;
-						}
-						if (keepThisFace == false) continue;
-
-						for (int k = 0; k < 3; k++)  //node
-							faceTable[faceNodeIndex + 3 * addFaceIndex + k] = nodeIndexArray[cutFaceCase[i][3 * j + k] - 1];
-						addFaceIndex++;
-					}
-				}
-			}
-
-			faceNodeIndex += 6;
-		}
-
-		else if (face_posNodeNum == 2) {
-
-			int negativeNodeIndex = -1;
-			for (int i = 0; i < 3; i++) {
-				if (face->GetNodeRecordPtr(i)->nodePlaneDis < 0) negativeNodeIndex = i;
-			}
-
-			for (int i = 0; i < 3; i++) { //case
-				if (noCutEdgeIndex == i) {
-					for (int j = 0; j < 3; j++) { //face
-
-						bool keepThisFace = false;
-						for (int k = 0; k < 3; k++) {
-							int currentNodeIndex = cutFaceCase[i][3 * j + k] - 1;
-							if (currentNodeIndex == negativeNodeIndex) keepThisFace = true;
-						}
-						if (keepThisFace == false) continue;
-						for (int k = 0; k < 3; k++)  //node
-							faceTable[faceNodeIndex + k] = nodeIndexArray[cutFaceCase[i][3 * j + k] - 1];
-					}
-				}
-			}
-			faceNodeIndex += 3;
-		}
-	}
-
-	surfaceMesh->ClearAll();
-	surfaceMesh->constructionFromVerFaceTable(nodeNum, nodeTable, faceNum, faceTable);
-
-	free(nodeTable);
-	free(faceTable);
-
-	return true;
-	//printf("--- finish cut mesh by plane ---------");
-}
-
-void IsoLayerGeneration::generateIsoSurface_support(PolygenMesh* isoSurface, QMeshPatch* patch_supportTet, int layerNum) {
-
-	m_tetMesh_support = patch_supportTet;
-
-	Eigen::VectorXd scalarField_Support(patch_supportTet->GetNodeNumber());
-
-	for (GLKPOSITION Pos = patch_supportTet->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)patch_supportTet->GetNodeList().GetNext(Pos);
-		scalarField_Support(Node->GetIndexNo()) = Node->scalarField;
-	}
-
-	double minPhi = scalarField_Support.minCoeff();		double maxPhi = scalarField_Support.maxCoeff();
-
-	double gap = 1.0 / layerNum;
-	int minLayerNum = (int)((0.5 * gap - minPhi) / gap);		// layer number on the top
-	int maxLayerNum = (int)((maxPhi - (1 - 0.5 * gap)) / gap);	// layer number at the bottom
-	int allLayerNum = layerNum + minLayerNum + maxLayerNum;
-
-	std::cout << "[min, max] = " << minPhi << "," << maxPhi << std::endl;
-	std::cout << "[minLayerNum, maxLayerNum, allLayerNum] = "
-		<< minLayerNum << "," << maxLayerNum << "," << allLayerNum << std::endl;
-
-	//multi-layer
-	for (int i = 0; i < allLayerNum; i++) {
-
-		double isoCurveValue = (0.5 - minLayerNum + i) * gap;
-		QMeshPatch* layer = _generatesingleIsoSurface_support(isoCurveValue, isoSurface);
-
-		if (layer->GetNodeNumber() == 0) {
-			std::cout << "this layer have no node!" << std::endl; continue;
-		}
-
-		layer->is_SupportLayer = true;
-		layer->SetIndexNo(isoSurface->GetMeshList().GetCount()); //index begin from 0
-		isoSurface->meshList.AddTail(layer);
-
-		std::cout << layer->GetIndexNo() << " Layer, isoValue = " << isoCurveValue
-			<< ", nodeNum = " << layer->GetNodeNumber() << std::endl;
-	}
-}
-
-QMeshPatch* IsoLayerGeneration::_generatesingleIsoSurface_support(double isoValue, PolygenMesh* isoSurface) {
-
-	QMeshPatch* layer = new QMeshPatch;
-	layer->isoSurfaceValue = isoValue;
-
-	//when the node iso-value is equal to surface value, add this eps.
-	double eps = 1.0e-5;
-
-	for (GLKPOSITION Pos = m_tetMesh_support->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)m_tetMesh_support->GetNodeList().GetNext(Pos);
-		if (fabs(Node->scalarField - isoValue) < eps) {
-			if (Node->scalarField > isoValue) Node->scalarField = isoValue + eps;
-			else Node->scalarField = isoValue - eps;
-		}
-	}
-
-	// build node list for isoSurface, this comes from the edge list
-	for (GLKPOSITION Pos = m_tetMesh_support->GetEdgeList().GetHeadPosition(); Pos;) {
-		QMeshEdge* Edge = (QMeshEdge*)m_tetMesh_support->GetEdgeList().GetNext(Pos);
-
-		//new code added by tianyu
-		/*if ((!Edge->GetStartPoint()->is_tetSupportNode && !Edge->GetStartPoint()->model_boundary)
-			|| (!Edge->GetEndPoint()->is_tetSupportNode && !Edge->GetEndPoint()->model_boundary)) continue;*/
-
-		Edge->installedIsoNode = nullptr;
-		Edge->isLocateIsoNode = false;
-
-		double a = Edge->GetStartPoint()->scalarField;
-		double b = Edge->GetEndPoint()->scalarField;
-
-		if ((isoValue - a) * (isoValue - b) < 0.0) {
-			double alpha = (isoValue - a) / (b - a);
-			double p1[3], p2[3], pp[3];
-			Edge->GetStartPoint()->GetCoord3D(p1[0], p1[1], p1[2]);
-			Edge->GetEndPoint()->GetCoord3D(p2[0], p2[1], p2[2]);
-
-			for (int j = 0; j < 3; j++)
-				pp[j] = (1.0 - alpha) * p1[j] + alpha * p2[j];
-
-			QMeshNode* isoNode = new QMeshNode;
-			isoNode->relatedTetEdge = Edge;
-			isoNode->SetMeshPatchPtr(layer);
-			isoNode->SetCoord3D(pp[0], pp[1], pp[2]);
-			isoNode->SetIndexNo(layer->GetNodeList().GetCount() + 1);
-			layer->GetNodeList().AddTail(isoNode);
-
-			Edge->installedIsoNode = isoNode;
-			Edge->isLocateIsoNode = true;
-
-		}
-	}
-
-	// build edge list for isoSurface, this comes from the face list
-	for (GLKPOSITION Pos = m_tetMesh_support->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)m_tetMesh_support->GetFaceList().GetNext(Pos);
-		Face->installedIsoEdge = nullptr;
-		Face->isLocatedIsoEdge = false;
-
-		int positiveNum = 0; 
-		//int innerNum = 0;
-		for (int i = 0; i < 3; i++) {
-			if (Face->GetNodeRecordPtr(i)->scalarField > isoValue) positiveNum++;
-			//new code added by tianyu
-			/*if (!Face->GetNodeRecordPtr(i)->is_tetSupportNode && !Face->GetNodeRecordPtr(i)->model_boundary) 
-				innerNum++;*/
-		}
-		//if (innerNum > 0) continue;//new code added by tianyu
-		if (positiveNum == 0 || positiveNum == 3) continue;
-		else if (positiveNum == 1) {
-			QMeshEdge* isoEdge = new QMeshEdge;
-
-			//detect which node is positive
-			QMeshNode* PostiveNode;
-			int index = 0;
-			for (index = 0; index < 3; index++) {
-				PostiveNode = Face->GetNodeRecordPtr(index);
-				if (PostiveNode->scalarField > isoValue) break;
-			}
-
-			QMeshEdge* Edge = Face->GetEdgeRecordPtr(index + 1);
-			QMeshNode* startNode = Edge->installedIsoNode;
-			isoEdge->SetStartPoint(startNode);
-
-			Edge = Face->GetEdgeRecordPtr((index + 2) % 3 + 1);
-			QMeshNode* endNode = Edge->installedIsoNode;
-			isoEdge->SetEndPoint(endNode);
-
-			isoEdge->SetMeshPatchPtr(layer);
-			isoEdge->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-
-			(startNode->GetEdgeList()).AddTail(isoEdge);
-			(endNode->GetEdgeList()).AddTail(isoEdge);
-
-			layer->GetEdgeList().AddTail(isoEdge);
-			Face->installedIsoEdge = isoEdge;
-			Face->isLocatedIsoEdge = true;
-		}
-		else if (positiveNum == 2) {
-			QMeshEdge* isoEdge = new QMeshEdge;
-			//detect which node is negative
-			QMeshNode* NegativeNode;
-			int index = 0;
-			for (index = 0; index < 3; index++) {
-				NegativeNode = Face->GetNodeRecordPtr(index);
-				if (NegativeNode->scalarField < isoValue) break;
-			}
-
-			QMeshEdge* Edge = Face->GetEdgeRecordPtr((index + 2) % 3 + 1);
-			QMeshNode* startNode = Edge->installedIsoNode;
-			isoEdge->SetStartPoint(startNode);
-
-			Edge = Face->GetEdgeRecordPtr(index + 1);
-			QMeshNode* endNode = Edge->installedIsoNode;
-			isoEdge->SetEndPoint(endNode);
-
-			isoEdge->SetMeshPatchPtr(layer);
-			isoEdge->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-
-			(startNode->GetEdgeList()).AddTail(isoEdge);
-			(endNode->GetEdgeList()).AddTail(isoEdge);
-
-			layer->GetEdgeList().AddTail(isoEdge);
-			Face->installedIsoEdge = isoEdge;
-			Face->isLocatedIsoEdge = true;
-		}
-	}
-
-	// build face list for isoSurface, this comes from the face list
-	for (GLKPOSITION Pos = m_tetMesh_support->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tetra = (QMeshTetra*)m_tetMesh_support->GetTetraList().GetNext(Pos);
-
-		int isoEdgeNum = 0;
-		for (int i = 0; i < 4; i++) {
-			if (Tetra->GetFaceRecordPtr(i + 1)->isLocatedIsoEdge == true) isoEdgeNum++;
-		}
-		if (isoEdgeNum == 0) continue;
-		else if (isoEdgeNum == 2 || isoEdgeNum == 1) std::cout << "Error! isoEdgeNum cannot equal to 1 or 2!" << std::endl << std::endl;
-		else if (isoEdgeNum == 3) {
-			QMeshFace* isoFace = new QMeshFace;
-
-			// build the face list
-			std::vector<QMeshFace*> FaceList; FaceList.resize(3);
-			int faceIndex = 0;
-			for (int i = 0; i < 4; i++) {
-				if (Tetra->GetFaceRecordPtr(i + 1)->isLocatedIsoEdge == true) {
-					FaceList[faceIndex] = Tetra->GetFaceRecordPtr(i + 1);
-					faceIndex++;
-				}
-			}
-
-			//sorting
-			bool firstDir = Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])); //detect which one should be the first node!!!
-			if (firstDir == true) {
-				if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[2]->installedIsoEdge->GetStartPoint()
-					|| FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[2]->installedIsoEdge->GetEndPoint()) {
-					std::swap(FaceList[1], FaceList[2]);
-				}
-			}
-			else {
-				if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[2]->installedIsoEdge->GetStartPoint()
-					|| FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[2]->installedIsoEdge->GetEndPoint()) {
-					std::swap(FaceList[1], FaceList[2]);
-				}
-			}
-
-			//using the first face and add its edge into the isoFace.
-			for (int i = 0; i < 3; i++) {
-				isoFace->SetEdgeRecordPtr(i, FaceList[i]->installedIsoEdge);
-				isoFace->SetDirectionFlag(i, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])));
-				if (Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])) == true)
-					FaceList[i]->installedIsoEdge->SetLeftFace(isoFace);
-				else FaceList[i]->installedIsoEdge->SetRightFace(isoFace);
-			}
-
-			//push this isoFace back to layer and compute norm
-			isoFace->SetEdgeNum(3);
-			isoFace->CalPlaneEquation();
-			isoFace->SetMeshPatchPtr(layer);
-			isoFace->SetIndexNo(layer->GetFaceList().GetCount() + 1);
-			layer->GetFaceList().AddTail(isoFace);
-		}
-
-		else if (isoEdgeNum == 4) {
-			std::vector<QMeshFace*> isoFace; isoFace.resize(2);
-			for (int i = 0; i < 2; i++) {
-				isoFace[i] = new QMeshFace;
-			}
-			// build the face list
-			std::vector<QMeshFace*> FaceList; FaceList.resize(4);
-			int faceIndex = 0;
-			for (int i = 0; i < 4; i++) FaceList[i] = Tetra->GetFaceRecordPtr(i + 1);
-
-			bool firstDir = Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])); //detect which one should be the first node!!!
-																						//sorting edge
-			if (firstDir == true) {
-				for (int i = 0; i < 2; i++) {
-					if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[i + 2]->installedIsoEdge->GetStartPoint()
-						|| FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[i + 2]->installedIsoEdge->GetEndPoint()) {
-						std::swap(FaceList[1], FaceList[i + 2]);
-					}
-				}
-				if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-					|| FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetEndPoint()) {
-				}
-				else std::swap(FaceList[2], FaceList[3]);
-			}
-			else {
-				for (int i = 0; i < 2; i++) {
-					if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[i + 2]->installedIsoEdge->GetStartPoint()
-						|| FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[i + 2]->installedIsoEdge->GetEndPoint()) {
-						std::swap(FaceList[1], FaceList[i + 2]);
-					}
-				}
-				if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-					|| FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetEndPoint()) {
-				}
-				else std::swap(FaceList[2], FaceList[3]);
-
-			}
-			////test the sorting
-			//cout << Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])) << endl;
-			//for (int i = 0; i < 4; i++) {
-			//	cout << FaceList[i]->installedIsoEdge->GetStartPoint()->GetIndexNo() << " , " <<
-			//		FaceList[i]->installedIsoEdge->GetEndPoint()->GetIndexNo() << endl;	
-			//}
-
-			QMeshEdge* midEdge1 = new QMeshEdge;
-			midEdge1->isMiddleEdge1 = true;
-			if (firstDir == true) {
-				midEdge1->SetStartPoint(FaceList[0]->installedIsoEdge->GetStartPoint());
-				if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[1]->installedIsoEdge->GetStartPoint())
-					midEdge1->SetEndPoint(FaceList[1]->installedIsoEdge->GetEndPoint());
-				else if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[1]->installedIsoEdge->GetEndPoint())
-					midEdge1->SetEndPoint(FaceList[1]->installedIsoEdge->GetStartPoint());
-				else std::cout << "Wrong case 1" << std::endl;
-			}
-			else {
-				midEdge1->SetStartPoint(FaceList[0]->installedIsoEdge->GetEndPoint());
-				if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[1]->installedIsoEdge->GetStartPoint())
-					midEdge1->SetEndPoint(FaceList[1]->installedIsoEdge->GetEndPoint());
-				else if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[1]->installedIsoEdge->GetEndPoint())
-					midEdge1->SetEndPoint(FaceList[1]->installedIsoEdge->GetStartPoint());
-				else std::cout << "Wrong case 2" << std::endl;
-			}
-
-			/*cout << "The midEdge" <<count << "- "<<midEdge1->GetStartPoint()->GetIndexNo() << " , " <<
-			midEdge1->GetEndPoint()->GetIndexNo() << endl;
-			cout << endl;*/
-
-
-			QMeshEdge* midEdge2 = new QMeshEdge;
-			midEdge2->isMiddleEdge = true;
-			if (firstDir == true) {
-				midEdge2->SetStartPoint(FaceList[0]->installedIsoEdge->GetEndPoint());
-
-				if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetStartPoint())
-					midEdge2->SetEndPoint(FaceList[3]->installedIsoEdge->GetEndPoint());
-				else if (FaceList[0]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetEndPoint())
-					midEdge2->SetEndPoint(FaceList[3]->installedIsoEdge->GetStartPoint());
-				else std::cout << "Wrong case 1" << std::endl;
-			}
-			else {
-				midEdge2->SetStartPoint(FaceList[0]->installedIsoEdge->GetStartPoint());
-
-				if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetStartPoint())
-					midEdge2->SetEndPoint(FaceList[3]->installedIsoEdge->GetEndPoint());
-				else if (FaceList[0]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetEndPoint())
-					midEdge2->SetEndPoint(FaceList[3]->installedIsoEdge->GetStartPoint());
-				else std::cout << "Wrong case 2" << std::endl;
-			}
-
-			/*cout << "The midEdge" <<count << "- "<<midEdge2->GetStartPoint()->GetIndexNo() << " , " <<
-			midEdge2->GetEndPoint()->GetIndexNo() << endl;
-			cout << endl;*/
-
-			//midEdge2->SetStartPoint(FaceList[0]->installedIsoEdge->GetEndPoint());
-			/*
-			bool dir = false;
-			if (FaceList[2]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-			|| FaceList[2]->installedIsoEdge->GetStartPoint() == FaceList[3]->installedIsoEdge->GetEndPoint()) {
-			midEdge2->SetEndPoint(FaceList[2]->installedIsoEdge->GetStartPoint());
-			dir = true;
-			}
-			else if(FaceList[2]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetStartPoint()
-			|| FaceList[2]->installedIsoEdge->GetEndPoint() == FaceList[3]->installedIsoEdge->GetEndPoint())
-			midEdge2->SetEndPoint(FaceList[2]->installedIsoEdge->GetEndPoint());
-			else cout << "Error!" << endl;*/
-
-			QMeshEdge* midEdge;
-
-			if (midEdge1->CalLength() <= midEdge2->CalLength()) {
-
-				midEdge = midEdge1;
-				isoFace[0]->SetEdgeRecordPtr(0, FaceList[0]->installedIsoEdge);
-				isoFace[0]->SetDirectionFlag(0, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])));
-				isoFace[0]->SetEdgeRecordPtr(1, FaceList[1]->installedIsoEdge);
-				isoFace[0]->SetDirectionFlag(1, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[1])));
-				isoFace[0]->SetEdgeRecordPtr(2, midEdge);
-				isoFace[0]->SetDirectionFlag(2, false);
-
-				for (int i = 0; i < 4; i++) {
-					if (i == 0 || i == 1) {
-						if (Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])) == true)
-							FaceList[i]->installedIsoEdge->SetLeftFace(isoFace[0]);
-						else FaceList[i]->installedIsoEdge->SetRightFace(isoFace[0]);
-					}
-				}
-				midEdge->SetRightFace(isoFace[0]);
-
-				isoFace[1]->SetEdgeRecordPtr(0, FaceList[2]->installedIsoEdge);
-				isoFace[1]->SetDirectionFlag(0, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[2])));
-				isoFace[1]->SetEdgeRecordPtr(1, FaceList[3]->installedIsoEdge);
-				isoFace[1]->SetDirectionFlag(1, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[3])));
-				isoFace[1]->SetEdgeRecordPtr(2, midEdge);
-				isoFace[1]->SetDirectionFlag(2, true);
-				for (int i = 0; i < 4; i++) {
-					if (i == 2 || i == 3) {
-						if (Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])) == true)
-							FaceList[i]->installedIsoEdge->SetLeftFace(isoFace[0]);
-						else FaceList[i]->installedIsoEdge->SetRightFace(isoFace[0]);
-					}
-				}
-				midEdge->SetLeftFace(isoFace[1]);
-			}
-
-			else {
-				midEdge = midEdge2;
-				//first triangle
-				isoFace[0]->SetEdgeRecordPtr(0, FaceList[0]->installedIsoEdge);
-				isoFace[0]->SetDirectionFlag(0, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[0])));
-				isoFace[0]->SetEdgeRecordPtr(1, midEdge);
-				isoFace[0]->SetDirectionFlag(1, true);
-				isoFace[0]->SetEdgeRecordPtr(2, FaceList[3]->installedIsoEdge);
-				isoFace[0]->SetDirectionFlag(2, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[3])));
-				//set edge right / left face
-				for (int i = 0; i < 4; i++) {
-					if (i == 0 || i == 3) {
-						if (Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])) == true)
-							FaceList[i]->installedIsoEdge->SetLeftFace(isoFace[0]);
-						else FaceList[i]->installedIsoEdge->SetRightFace(isoFace[0]);
-					}
-				}
-				midEdge->SetLeftFace(isoFace[0]);
-
-				//first triangle
-				isoFace[1]->SetEdgeRecordPtr(0, FaceList[1]->installedIsoEdge);
-				isoFace[1]->SetDirectionFlag(0, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[1])));
-				isoFace[1]->SetEdgeRecordPtr(1, FaceList[2]->installedIsoEdge);
-				isoFace[1]->SetDirectionFlag(1, Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[2])));
-				isoFace[1]->SetEdgeRecordPtr(2, midEdge);
-				isoFace[1]->SetDirectionFlag(2, false);
-				//set edge right / left face
-				for (int i = 0; i < 4; i++) {
-					if (i == 1 || i == 2) {
-						if (Tetra->IsNormalDirection(Tetra->GetFaceIndex(FaceList[i])) == true)
-							FaceList[i]->installedIsoEdge->SetLeftFace(isoFace[1]);
-						else FaceList[i]->installedIsoEdge->SetRightFace(isoFace[1]);
-					}
-				}
-				midEdge->SetRightFace(isoFace[1]);
-			}
-
-			//push back midEdge
-			midEdge->SetMeshPatchPtr(layer);
-			midEdge->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-			layer->GetEdgeList().AddTail(midEdge);
-
-
-			/*midEdge1->SetMeshPatchPtr(layer);
-			midEdge1->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-			layer->GetEdgeList().AddTail(midEdge1);*/
-
-			//midEdge2->SetMeshPatchPtr(layer);
-			//midEdge2->SetIndexNo(layer->GetEdgeList().GetCount() + 1);
-			//layer->GetEdgeList().AddTail(midEdge2);
-
-
-
-			//push this isoFace back to layer and compute norm
-			for (int i = 0; i < 2; i++) {
-				isoFace[i]->SetEdgeNum(3);
-				isoFace[i]->CalPlaneEquation();
-				isoFace[i]->SetMeshPatchPtr(layer);
-				isoFace[i]->SetIndexNo(layer->GetFaceList().GetCount() + 1);
-				layer->GetFaceList().AddTail(isoFace[i]);
-			}
-		}
-	}
-
-	//give each node face list
-	for (GLKPOSITION Pos = layer->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)layer->GetFaceList().GetNext(Pos);
-		for (int i = 0; i < 3; i++) {
-			QMeshNode* Node = Face->GetNodeRecordPtr(i);
-			Node->GetFaceList().AddTail(Face);
-		}
-	}
-
-	return layer;
-}
 
 /* This function is used to generate isosurface set that guanatee the layer hight is within [min, max] (input parameter) */
 // The layer number is not controlled here.
@@ -1243,7 +459,6 @@ void IsoLayerGeneration::generateIsoSurface_adaptiveDistanceControl(
 		this->_insertLayerToSurfaceSet_smooth(layer, 0, isoSurface, bLayer, false); // always smooth layer before check the layer hight - avoid numerical error
 
 		/* terminal condition - special process is taken for the final layer */
-		//if (1.0 - thisLayerISOValue < 0.01){ // this may not always work!
 		double theta = 0.05; // parameter to tune! ////////////////////////
 		if (this->_checktwoLayerThickness_withinRange(maxLayerHight, minLayerHight - theta, bLayer, layer, true) == false) {
 			isoSurface->GetMeshList().Remove(bLayer);
@@ -1255,11 +470,9 @@ void IsoLayerGeneration::generateIsoSurface_adaptiveDistanceControl(
 	} while (true);
 
 	std::cout << " #################### finish build initial layer set ####################\n" << std::endl;
-	//return; //1st break;
 	/* adaptive add layer and delete small distance region */
 	int iterTime = 0;
 	do {
-		//if (iterTime > 21) break;
 		bool breakIter = false;
 		for (GLKPOSITION posMesh = isoSurface->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
 			QMeshPatch* layer = (QMeshPatch*)isoSurface->GetMeshList().GetNext(posMesh);
@@ -1287,8 +500,6 @@ void IsoLayerGeneration::generateIsoSurface_adaptiveDistanceControl(
 					this->_insertLayerToSurfaceSet_smooth(layer, 0, isoSurface, bLayer, true); // insert after bLayer
 
 					this->_cutLayer_withOffsetLayer(bLayer, layer, minLayerHight);
-					/*this->_cutLayer_insideDetection(bLayer, layer);
-					triming_workingSurface(layer);*/
 
 					std::cout << "\n ----- iter " << iterTime << ", add new layer! isoValue = " 
 						<< layer->isoSurfaceValue << std::endl << std::endl;
@@ -1301,7 +512,6 @@ void IsoLayerGeneration::generateIsoSurface_adaptiveDistanceControl(
 		if (breakIter) break;
 	} while (true);
 
-	//return; //2nd break;
 
 	/* triming the working surface to ensure minimum layer hight */
 	for (GLKPOSITION posMesh = isoSurface->GetMeshList().GetHeadPosition(); posMesh != nullptr;) {
@@ -1463,7 +673,6 @@ void IsoLayerGeneration::_checkLayerDistance(QMeshPatch* bLayer, Eigen::MatrixXd
 		float minDist = dres.Distance();
 		layerDis(index) = minDist; //save the distance to node
 	}
-	//std::cout << layerDis << std::endl;
 }
 
 bool IsoLayerGeneration::_checktwoLayerThickness_withinRange(double maxLayerHight, double minLayerHight,
@@ -1519,7 +728,6 @@ bool IsoLayerGeneration::_checktwoLayerThickness_withinRange(double maxLayerHigh
 		/* control the minimum hight */
 		if (layerDisMin > minLayerHight) return true;
 		else {
-			//std::cout << layerDisMin << "!! terminal condition detected !!" << endl;
 			return false;
 		}
 	}
@@ -1625,13 +833,10 @@ bool IsoLayerGeneration::_checkNodeInsideOffsetSpace(Eigen::MatrixXd& nodeTable,
 		}
 	}
 
-	//std::cout << "intersection Num " << intersection_Time << std::endl;
 	if (intersection_Time % 2 != 0) {
-		//std::cout << "in the mesh" << std::endl;
 		return true;
 	}
 	else return false;
-	//std::cout << "be out of mesh" << std::endl;
 }
 
 bool IsoLayerGeneration::IntersectTriangle(const Eigen::Vector3d& orig, const Eigen::Vector3d& dir,
@@ -1758,9 +963,7 @@ void IsoLayerGeneration::_cutLayer_withOffsetLayer(QMeshPatch* bLayer, QMeshPatc
 		if ((nodePos.dot(faceNormal) + d) > 0.001) Node->layerThickDistance = dres.Distance();
 		else {
 			Node->layerThickDistance = -dres.Distance();
-			//std::cout << "below the layer!" << endl;
 		}
-		//std::cout << "distance field = " << Node->layerThickDistance << endl;
 	}
 
 	delete pqpModel;

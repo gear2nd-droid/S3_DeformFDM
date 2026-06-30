@@ -63,7 +63,6 @@ void heatMethod::_createWeightMatrix() {
 	std::cout << "Creating Weight Matrix\n";
 	int num = materialSpace->GetNodeNumber();
 	int num_nodes = num - Num_nodesInConvexHull;
-	//std::cout << num_nodes << std::endl;
 
 	WeightMatrix.resize(num_nodes, num_nodes);
 	VolumeMatrix.resize(num_nodes, num_nodes);
@@ -76,7 +75,6 @@ void heatMethod::_createWeightMatrix() {
 
 		QMeshTetra* tet = (QMeshTetra*)materialSpace->GetTetraList().GetNext(tetPos);
 
-		//if (tet->isIn_convexHull) continue;
 
 		for (int n = 0; n < 6; n++) {
 
@@ -242,7 +240,6 @@ void heatMethod::_solveHeatField(int BoundaryCondition) {
 		std::cout << "Forcing Boundary Conditions..\n";
 		for (GLKPOSITION nodePos = materialSpace->GetNodeList().GetHeadPosition(); nodePos;) {
 			QMeshNode* node = (QMeshNode*)materialSpace->GetNodeList().GetNext(nodePos);
-			//if (node->in_ConvexHull) continue;
 
 
 			if (node->isSource) {
@@ -274,7 +271,6 @@ void heatMethod::_solveHeatField(int BoundaryCondition) {
 		std::cout << "Forcing Boundary Conditions..\n";
 		for (GLKPOSITION nodePos = materialSpace->GetNodeList().GetHeadPosition(); nodePos;) {
 			QMeshNode* node = (QMeshNode*)materialSpace->GetNodeList().GetNext(nodePos);
-			//if (node->in_ConvexHull) continue;
 
 			if (node->isBoundary) {
 				invVol.coeffRef(node->FieldIndexNumber, node->FieldIndexNumber) = 0.0;
@@ -306,7 +302,6 @@ void heatMethod::_solveHeatField(int BoundaryCondition) {
 	for (GLKPOSITION pos = materialSpace->GetNodeList().GetHeadPosition(); pos;) {
 		QMeshNode* node = (QMeshNode*)materialSpace->GetNodeList().GetNext(pos);
 
-		//if (node->in_ConvexHull) continue;
 
 		int i = node->FieldIndexNumber;
 		u[i] = (neumann * uN[i]) + (dirichlet * uD[i]);
@@ -319,7 +314,6 @@ void heatMethod::_solveHeatField(int BoundaryCondition) {
 	}
 
 	std::cout << "Max: " << max << "Min: " << min << std::endl;
-	//std::cout << "\n\n\n";
 	double range = max - min;
 }
 
@@ -330,7 +324,6 @@ double heatMethod::_getAverageEdgeLength() {
 	double count_ = 0;
 	for (GLKPOSITION pos = materialSpace->GetEdgeList().GetHeadPosition(); pos;) {
 		QMeshEdge* edge = (QMeshEdge*)materialSpace->GetEdgeList().GetNext(pos);
-		//if (edge->in_convexHull) continue;
 		length += edge->GetLength();
 		count_++;
 	}
@@ -352,7 +345,6 @@ void heatMethod::_initialiseSystemValues2(Eigen::VectorXd& u, double sourceVal, 
 	for (GLKPOSITION nodePos = materialSpace->GetNodeList().GetHeadPosition(); nodePos;) {
 		QMeshNode* node = (QMeshNode*)materialSpace->GetNodeList().GetNext(nodePos);
 
-		//if (node->in_ConvexHull) continue;
 
 		if (node->isBoundary) {
 			if (node->isSource) {
@@ -396,29 +388,17 @@ int heatMethod::_defineBouindaryNodes() {
 	for (GLKPOSITION nodePos = materialSpace->GetNodeList().GetHeadPosition(); nodePos;) {
 		QMeshNode* node = (QMeshNode*)materialSpace->GetNodeList().GetNext(nodePos);
 
-		//if (node->in_ConvexHull) continue;
 
 		double xx, yy, zz;
 		node->GetCoord3D(xx, yy, zz);
 		if ((yy < (minY + m_bottomHeight) )
-			//&& (zz >0.0)&&(xx > 15.0)
 			)  /*node->isBoundary*/
 		{
 			node->isBoundary = true;
-			//std::cout << "I am here first\n";
 			constIndex.push_back(true);
 			node->isSource = true;
 		}
-		//else if (/*yy < (minY + 0.0001)*//*(abs(xx - Xav) < Xrange) && (abs(yy - Yav) < Yrange) && (abs(zz - Zav) < Zrange)*/ node->ConvexHull_boundary) {
-		//	node->isBoundary = true;
-		//	std::cout << "\nI am here\n\n";
-		//	constIndex.push_back(true);
-		//	//node->isTopBoundary = true;
-		//	//node->isSource = true;
-		//	
-		//}
 		else {
-			//node->ReducedFieldIndexNumber = count;
 			node->isBoundary = false;
 			constIndex.push_back(false);
 			count++;
@@ -458,7 +438,6 @@ void heatMethod::_generateVectorField() {
 
 	T(0, 3) = T(1, 3) = T(2, 3) = -1;
 
-	//std::cout << "T: " << T << std::endl;
 
 	for (GLKPOSITION tetPos = materialSpace->GetTetraList().GetHeadPosition(); tetPos;) {
 		QMeshTetra* tet = (QMeshTetra*)materialSpace->GetTetraList().GetNext(tetPos);
@@ -523,8 +502,6 @@ void heatMethod::_generateScalarField() {
 			boundaryCompensator.coeffRef(ii, ii) = 0;
 		}
 	}
-	/*Eigen::ColPivHouseholderQR<Eigen::MatrixXd> dec(WeightMatrix);
-	Eigen::VectorXd u = dec.solve(divVector);*/
 
 	Eigen::PardisoLU <Eigen::SparseMatrix<double>> Solver;// (PardisoLU/SparseLU)
 
@@ -578,7 +555,6 @@ void heatMethod::_generateDivergence(Eigen::VectorXd& divVector) {
 			QMeshNode* node = (QMeshNode*)tet->GetNodeRecordPtr(i);
 			int node_index = node->FieldIndexNumber;
 			int tet_index = tet->FieldIndexNumber;
-			//int _facenumber = 999;
 
 			double Sk;
 			Eigen::Vector3d nk;
@@ -588,21 +564,11 @@ void heatMethod::_generateDivergence(Eigen::VectorXd& divVector) {
 			nk.stableNormalize();
 
 
-			/*switch(i) {
-			case(1): _facenumber = 2;
-			case(2): _facenumber = 3;
-			case(3): _facenumber = 4;
-			case(4): _facenumber = 1;
-			}*/
 
 			Eigen::Vector3d grad_vec(VectorFieldMatrix(tet_index, 0), VectorFieldMatrix(tet_index, 1), VectorFieldMatrix(tet_index, 2));
 			grad_vec.stableNormalize();
 
-			//QMeshFace* face = tet->GetFaceRecordPtr(_facenumber);
 
-			/*face->CalPlaneEquation();
-			face->CalArea();*/
-			//	std::cout << "area: " << face->GetArea() << std::endl;
 
 			divVector[node_index] -= Sk * nk.dot(grad_vec) / 3;
 		}

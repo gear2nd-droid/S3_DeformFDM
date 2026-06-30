@@ -135,9 +135,7 @@ void MainWindow::createActions()
     //For S^3 DeformFDM
    
     //Deformation
-    //connect(ui->pushButton_calBestOrientation, SIGNAL(released()), this, SLOT(runBest_Orientation_calculation()));
     connect(ui->pushButton_s3DeformFDM_supportLess_ASAP, SIGNAL(released()), this, SLOT(runDeformation_supportLess_ASAP()));
-    //connect(ui->pushButton_test, SIGNAL(released()), this, SLOT(runDeformation_supportLess_ASAP_test()));
     connect(ui->pushButton_s3DeformFDM_strengthReinforcement_ASAP, SIGNAL(released()), this, SLOT(runDeformation_strengthReinforcement_ASAP()));
     connect(ui->pushButton_s3DeformFDM_surfaceQuality_ASAP, SIGNAL(released()), this, SLOT(runDeformation_surfaceQuality_ASAP()));
     connect(ui->pushButton_s3DeformFDM_hybrid_SL_SQ_ASAP, SIGNAL(released()), this, SLOT(runDeformation_SL_SQ_ASAP()));
@@ -145,27 +143,14 @@ void MainWindow::createActions()
     connect(ui->pushButton_s3DeformFDM_hybrid_SL_SR_ASAP, SIGNAL(released()), this, SLOT(runDeformation_SL_SR_ASAP()));
     connect(ui->pushButton_s3DeformFDM_hybrid_SL_SR_SQ_ASAP, SIGNAL(released()), this, SLOT(runDeformation_SL_SR_SQ_ASAP()));
 
-    //connect(ui->pushButton_readStressField, SIGNAL(released()), this, SLOT(readStressField_strengthReinforcement_ASAP_stressLine()));
-    //connect(ui->pushButton_deleteFEAselection, SIGNAL(released()), this, SLOT(deleteFEAselection_strengthReinforcement_ASAP_stressLine()));
-    //connect(ui->pushButton_s3DeformFDM_strengthReinforcement_ASAP_stressLine, SIGNAL(released()), this, SLOT(runDeformation_strengthReinforcement_ASAP_stressLine()));
     
     connect(ui->pushButton_s3DeformFDM_inverseDeform, SIGNAL(released()), this, SLOT(inverseDeformation()));
     connect(ui->pushButton_isoLayerGeneration, SIGNAL(released()), this, SLOT(curvedLayer_Generation()));
     connect(ui->pushButton_adaptiveHeightSlicing, SIGNAL(released()), this, SLOT(adaptiveHeight_curvedLayer_Generation()));
 
     //File IO
-    //connect(ui->pushButton_tet2surface, SIGNAL(released()), this, SLOT(run_tet2surface()));
     connect(ui->pushButton_outputIsoLayerSet, SIGNAL(released()), this, SLOT(output_IsoLayer_set()));
     connect(ui->pushButton_outputToolpath, SIGNAL(released()), this, SLOT(output_Toolpath_set()));
-    //connect(ui->pushButton_output_vectorVSobjective, SIGNAL(released()), this, SLOT(output_vectorVSobjective()));
-    //connect(ui->pushButton_output_userWaypoints, SIGNAL(released()), this, SLOT(output_userWaypoints()));
-    //connect(ui->pushButton_output_streeField, SIGNAL(released()), this, SLOT(output_stress_field()));
-    //connect(ui->pushButton_output_QvectorField, SIGNAL(released()), this, SLOT(output_Qvector_field()));
-    //connect(ui->pushButton_output_ScalarOrHeight_Field, SIGNAL(released()), this, SLOT(output_ScalarOrHeight_field()));
-    //connect(ui->pushButton_output_deformedTet, SIGNAL(released()), this, SLOT(output_deformedTet()));
-    //connect(ui->pushButton_output_discretedTet, SIGNAL(released()), this, SLOT(output_discreteTet()));
-    //connect(ui->pushButton_output_discretedTet_obj, SIGNAL(released()), this, SLOT(output_discreteTet_obj()));
-    //connect(ui->pushButton_output_materialRot_4CAE, SIGNAL(released()), this, SLOT(output_materialRot_4CAE()));
 
     connect(ui->pushButton_calDist_scanAndmodel, SIGNAL(released()), this, SLOT(cal_Dist_scanAndmodel()));
     
@@ -174,38 +159,20 @@ void MainWindow::createActions()
     connect(ui->spinBox_ShowLayerIndex_2, SIGNAL(valueChanged(int)), this, SLOT(changeWaypointDisplay()));
     connect(ui->pushButton_ShowAllLayers, SIGNAL(released()), this, SLOT(all_isoLayer_Display()));  
     connect(ui->pushButton_ShowAllLayersORToolpathes, SIGNAL(released()), this, SLOT(all_isoLayer_Display()));
-    //connect(ui->horizontalSlider_slice_Multi_dir, SIGNAL(valueChanged(int)), this, SLOT(split_Show_TET_Mesh()));/* split show the tet mesh */
-    //connect(ui->pushButton_drawScaleValue, SIGNAL(released()), this, SLOT(show_ScaleValue()));/* show the scale value of tet mesh */
     connect(ui->radioButton_compatibleLayer, SIGNAL(released()), this, SLOT(change_maxLayerNum_normalORcompatible()));
     connect(ui->checkBox_showSingularityNode, SIGNAL(released()), this, SLOT(special_Draw_Command()));
     connect(ui->checkBox_showSolveSelection, SIGNAL(released()), this, SLOT(special_Draw_Command()));
 
     //Fabrication
-    //connect(ui->pushButton_model_move_rotation, SIGNAL(released()), this, SLOT(model_ROT_MOVE()));
-    //connect(ui->pushButton_collisionChecking_vector, SIGNAL(released()), this, SLOT(concave_Detect_vector()));
-    //connect(ui->pushButton_concaveSmooth, SIGNAL(released()), this, SLOT(concave_Smooth_vector()));
-    //connect(ui->pushButton_concaveRelaxLoop, SIGNAL(released()), this, SLOT(concave_Detect_Smooth_vector()));
-    //connect(ui->pushButton_collisionChecking, SIGNAL(released()), this, SLOT(collisionChecking_layer()));
-    //connect(ui->pushButton_remarkCollisionTetra, SIGNAL(released()), this, SLOT(reMark_collisionVector()));
-    //connect(ui->pushButton_collisionAware_flattening, SIGNAL(released()), this, SLOT(collisionAware_Flattening()));
     
     //Support Generation
-    //connect(ui->pushButton_Comp_initialGuess_envelopSupport, SIGNAL(released()), this, SLOT(initial_Guess_SupportEnvelope_Generation()));
-    //connect(ui->pushButton_MeshCombination, SIGNAL(released()), this, SLOT(initial_Guess_SupportEnvelope_Generation_plus()));
-    //connect(ui->pushButton_compatibleLayer_generation, SIGNAL(released()), this, SLOT(compatibleLayer_Generation()));
-    //connect(ui->pushButton_markOverhangFace, SIGNAL(released()), this, SLOT(mark_OverhangFace()));
-    //connect(ui->pushButton_remarkOverhangFace, SIGNAL(released()), this, SLOT(reMark_OverhangFace()));
-    //connect(ui->pushButton_treeSkeletonGeneration, SIGNAL(released()), this, SLOT(build_Support_Tree_Skeleton()));
-    //connect(ui->pushButton_slimmedSupportGeneration, SIGNAL(released()), this, SLOT(generate_slim_supportLayer()));
 
     //ToolPath Generation
-    //connect(ui->pushButton_toolPathGeneration, SIGNAL(released()), this, SLOT(toolPath_Generation()));
     connect(ui->pushButton_toolPathGeneration, SIGNAL(released()), this, SLOT(toolPath_hybrid_Generation()));
 
     //Gcode Generation
     connect(ui->pushButton_readGcodeSourceData, SIGNAL(released()), this, SLOT(readGcodeSourceData()));
     connect(ui->pushButton_calDWH, SIGNAL(released()), this, SLOT(runDHWcalculation()));
-    //connect(ui->pushButton_output2Robot, SIGNAL(released()), this, SLOT(output_preProcess_waypoints_4_Robot()));
     connect(ui->pushButton_calSingularOpt, SIGNAL(released()), this, SLOT(runSingularityOpt()));
     connect(ui->pushButton_calCollision, SIGNAL(released()), this, SLOT(runCollisionCheck()));
     connect(ui->pushButton_calCollisionElimination, SIGNAL(released()), this, SLOT(runCollisionElimination()));
@@ -293,7 +260,6 @@ void MainWindow::save()
 
 void MainWindow::saveSelection()
 {
-	//printf("%s exported\n", Model->ModelName);
 
     PolygenMesh* polygenMesh = (PolygenMesh*)polygenMeshList.GetHead();
     if (polygenMesh == NULL || polygenMesh->meshType != TET_MODEL) { 
@@ -366,7 +332,6 @@ bool MainWindow::readSelection()
         return false;
     }
 	vector<int> NodeIndex(patch->GetNodeNumber()), checkNodeFixed(patch->GetNodeNumber()), checkNodeHandle(patch->GetNodeNumber());
-	//string line;
 	int LineIndex1 = 0;
 	string sss;
 	while (getline(nodeSelect, sss)){
@@ -406,17 +371,8 @@ bool MainWindow::readSelection()
 
 void MainWindow::mouseMoveEvent(QMouseEvent *event)
 {
-	//QMouseEvent *e = (QMouseEvent*)event;
-	//QPoint pos = e->pos();
-	//cout << "Mouse position updated" << endl;
-	//double wx, wy, wz;
-	//pGLK->screen_to_wcl(100.0, 100.0, wx, wy, wz);
-	//ui->CorrdinateMouse->setText(QString("X = %1").arg(wx));
 
-	//QString text;
-	//text = QString("%1 X %2").arg(event->pos().x()).arg(event->pos().y());
 	///** Update the info text */
-	//ui->statusBar->showMessage(text);
 }
 
 void MainWindow::signalNavigation(int flag)
@@ -783,15 +739,10 @@ void MainWindow::_updateFrameworkParameter() {
     else if (modelName == "wing_mirror_step2")this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 35.0, 15.0, 3.0, 1.0, 15.0, 0.0, 0.0, 0.0);
     else if (modelName == "wing_mirror_step4")this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 35.0, 15.0, 3.0, 1.0, 15.0, 0.0, 0.0, 0.0);
     else if (modelName == "domeL")          this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 15.0, 15.0, 3.0, 1.0, 15.0, 0.0, 0.0, 0.0);
-    //else if (modelName == "wing_mirror_step1")this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 35.0, 15.0, 3.0, 1.0, 15.0, 0.0, 0.0, 0.0);
     else if (modelName == "curvedprinting") this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 15.0, 15.0, 3.0, 0.2, 15.0, 0.0, 0.0, 0.0);
     else if (modelName == "wedge") this->_setParameter(1, 7, SURFACE_QUALITY, 0.0, 0.0, 15.0, 15.0, 3.0, 0.2, 15.0, 0.0, 0.0, 0.0);
 
     else if (modelName == "bunny_cut3")     this->_setParameter(1, 7, HYBRID_SL_SQ, 15.0, 0.0, 35.0, 15.0, 5.0, 3.0, 40.0, 30.0, 0.0, 0.0); 
-    //else if (modelName == "bunny_cut_simplified")     
-    //    this->_setParameter(1, 7, HYBRID_SL_SQ, 15.0, 0.0, 35.0, 15.0, 5.0, 3.0, 40.0, 30.0, 0.0, 0.0);
-    //else if (modelName == "bunny_cut_refined")     
-    //    this->_setParameter(1, 7, HYBRID_SL_SQ, 15.0, 0.0, 35.0, 15.0, 5.0, 3.0, 40.0, 30.0, 0.0, 0.0);
     else if (modelName == "ring4")          this->_setParameter(1, 20, HYBRID_SL_SQ, 15.0, 0.0, 30.0, 8.0, 3.0, 1.0, 50.0, 30.0, 0.0, 0.0); 
     else if (modelName == "armadillo2")     this->_setParameter(1, 7, HYBRID_SL_SQ, 15.0, 0.0, 35.0, 15.0, 3.0, 1.0, 40.0, 40.0, 0.0, 0.0);
     else if (modelName == "teapot")         this->_setParameter(1, 7, HYBRID_SL_SQ, 15.0, 0.0, 30.0, 15.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
@@ -810,7 +761,6 @@ void MainWindow::_updateFrameworkParameter() {
     else if (modelName == "CSquare2")       this->_setParameter(1, 7, HYBRID_SL_SR, 15.0, 8.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.2, 0.0);
 
     else if (modelName == "CSquare3")       this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 15.0, 15.0, 3.0, 0.5, 40.0, 30.0, 0.2, 0.0);
-    //else if (modelName == "bunny_cut6")     this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 30.0, 7.0, 3.0, 1.5, 40.0, 30.0, 0.04, 0.0);
     else if (modelName == "bunny_cut6")     this->_setParameter(1, 7, SUPPORT_LESS, 15.0, 0.0, 0.0, 0.0, 3.0, 1.0, 40.0, 30.0, 0.0, 0.0);
     //local SL weight = 2
     else if (modelName == "armadillo4")     this->_setParameter(1, 7, HYBRID_SL_SR_SQ, 35.0, 8.0, 30.0, 15.0, 3.0, 1.0, 40.0, 40.0, 0.2, 0.0);
@@ -851,68 +801,6 @@ void MainWindow::_updateFrameworkParameter() {
     std::cout << "Finish inputing parameters for the given model." << std::endl;
 }
 
-//void MainWindow::_setParameter(int loopTime, S_type caseType, double criticalTet_weight,
-//    double neighborScale_weight, double regularScale_weight, double globalSmooth_weight,
-//    double supportFreeAngle, double tensileRegionRatio, double compressRegionRatio) {
-//
-//    ui->spinBox_shapeUpIterNum->setValue(loopTime);
-//    ui->doubleSpinBox_criticalTETWeight->setValue(criticalTet_weight);
-//    ui->doubleSpinBox_neighborScaleWeight->setValue(neighborScale_weight);
-//    ui->doubleSpinBox_regularScaleWeight->setValue(regularScale_weight);
-//    ui->doubleSpinBox_globalQuatSmoothWeight->setValue(globalSmooth_weight);
-//    ui->doubleSpinBox_supportFreeAngle->setValue(supportFreeAngle);
-//    ui->doubleSpinBox_tensileRegionRatio->setValue(tensileRegionRatio);
-//    ui->doubleSpinBox_compressRegionRatio->setValue(compressRegionRatio);
-//
-//    ui->pushButton_s3DeformFDM_supportLess_ASAP->setEnabled(false);
-//    ui->pushButton_s3DeformFDM_strengthReinforcement_ASAP->setEnabled(false);
-//    ui->pushButton_s3DeformFDM_surfaceQuality_ASAP->setEnabled(false);
-//    ui->pushButton_s3DeformFDM_hybrid_SL_SQ_ASAP->setEnabled(false);
-//    ui->pushButton_s3DeformFDM_hybrid_SR_SQ_ASAP->setEnabled(false);
-//
-//    S3_case = caseType;
-//    this->_input_CNC_part();
-//
-//    if (caseType == SUPPORT_LESS) {
-//        ui->pushButton_s3DeformFDM_supportLess_ASAP->setEnabled(true);
-//        ui->label_S3_DeformFDM->setText(QString::fromStdString(("S^3 DeformFDM: SUPPORT_LESS")));
-//    }
-//    if (caseType == STRENGTH_REINFORCEMENT) {
-//        ui->pushButton_s3DeformFDM_strengthReinforcement_ASAP->setEnabled(true);
-//        ui->label_S3_DeformFDM->setText(QString::fromStdString(("S^3 DeformFDM: STRENGTH_REINFORCEMENT")));
-//    }
-//    if (caseType == SURFACE_QUALITY) {
-//        
-//        if (this->readSelection()) {
-//            ui->pushButton_s3DeformFDM_surfaceQuality_ASAP->setEnabled(true);
-//            ui->label_S3_DeformFDM->setText(QString::fromStdString(("S^3 DeformFDM: SURFACE_QUALITY")));
-//        }
-//        else {
-//            std::cout << "Cannot find the selection file or TET file, please check and then restart the program.\n";
-//        }
-//    }
-//    if (caseType == HYBRID_SL_SQ) {
-//
-//        if (this->readSelection()) {
-//            ui->pushButton_s3DeformFDM_hybrid_SL_SQ_ASAP->setEnabled(true);
-//            ui->label_S3_DeformFDM->setText(QString::fromStdString(("S^3 DeformFDM: HYBRID_SL_SQ")));
-//        }
-//        else {
-//            std::cout << "Cannot find the selection file or TET file, please check and then restart the program.\n";
-//        }
-//
-//    }
-//
-//    if (caseType == HYBRID_SR_SQ) {
-//        if (this->readSelection()) {
-//            ui->pushButton_s3DeformFDM_hybrid_SR_SQ_ASAP->setEnabled(true);
-//            ui->label_S3_DeformFDM->setText(QString::fromStdString(("S^3 DeformFDM: HYBRID_SR_SQ")));
-//        }
-//        else {
-//            std::cout << "Cannot find the selection file or TET file, please check and then restart the program.\n";
-//        }
-//    }
-//}
 
 void MainWindow::_setParameter(int outer_loopTime, int inner_loopTime, S_type caseType, 
     double criticalTet_weight_SL, double criticalTet_weight_SR, 
@@ -1003,81 +891,10 @@ void MainWindow::_setParameter(int outer_loopTime, int inner_loopTime, S_type ca
     }
 }
 
-void MainWindow::runBest_Orientation_calculation() {
 
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    
-    DeformTet* ShapeUpOperator = new DeformTet();
-    ShapeUpOperator->initial(tet_Model);
-    ShapeUpOperator->m_supportFreeAngle = ui->doubleSpinBox_supportFreeAngle->value();
-    //ShapeUpOperator->find_bestPrintingOrientation(ui->checkBox_computeBestOrientation->isChecked());
-    delete ShapeUpOperator;
 
-    std::cout << "Finish Best Printing Orientation calculation. " << std::endl;
-    pGLK->refresh(true);
-}
 
-void MainWindow::run_tet2surface() {
 
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    FileIO* IO_operator = new FileIO();
-    std::string surface_dir = "../DataSet/tempUse/";
-    IO_operator->changeTet2Surface(tet_Model, surface_dir);
-    delete IO_operator;
-
-    std::cout << "Finish outputing surface mesh of the tetmesh. " << std::endl;  
-}
-
-void MainWindow::output_deformedTet() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    QMeshPatch* tetPatch = (QMeshPatch*)tet_Model->GetMeshList().GetHead();
-    FileIO* IO_operator = new FileIO();
-    std::string tet_dir = "../DataSet/tempUse/";
-    IO_operator->output_TetMesh(tetPatch, tet_dir);
-    delete IO_operator;
-
-    std::cout << "Finish outputing deformed tet mesh. " << std::endl;
-}
-
-void MainWindow::output_discreteTet() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    QMeshPatch* tetPatch = (QMeshPatch*)tet_Model->GetMeshList().GetHead();
-    FileIO* IO_operator = new FileIO();
-    std::string tet_dir = "../DataSet/tempUse/";
-    IO_operator->output_discreteTet_beforeBlending(tetPatch, tet_dir);
-    delete IO_operator;
-    std::cout << "Finish outputing discrete tet mesh. Please Clear all, and open a '_discrete.tet' file." << std::endl;
-}
-
-void MainWindow::output_discreteTet_obj() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please first input '_discrete.tet' file." << std::endl; return;
-    }
-    QMeshPatch* tetPatch = (QMeshPatch*)tet_Model->GetMeshList().GetHead();
-    FileIO* IO_operator = new FileIO();
-    std::string tet_dir = "../DataSet/tempUse/";
-    IO_operator->output_discreteTet_obj_beforeBlending(tetPatch, tet_dir);
-    delete IO_operator;
-
-    pGLK->refresh(true);
-    std::cout << "Finish outputing obj file of discrete tet model. " << std::endl;
-}
 
 
 void MainWindow::runDeformation_supportLess_ASAP() {
@@ -1088,7 +905,6 @@ void MainWindow::runDeformation_supportLess_ASAP() {
     }
 
     DeformTet* ShapeUpOperator = new DeformTet();
-    //auto ShapeUpOperator = std::make_shared<DeformTet>;
 
     ShapeUpOperator->initial(tet_Model,
         ui->spinBox_shapeUpIterNum->value(),
@@ -1104,9 +920,6 @@ void MainWindow::runDeformation_supportLess_ASAP() {
     ShapeUpOperator->m_supportFreeAngle = ui->doubleSpinBox_supportFreeAngle->value();
 
     ShapeUpOperator->preProcess_4SupportLess(3); //different initial guess case
-    //ShapeUpOperator->runASAP_SupportLess(true); // whether use initial guess
-    //ShapeUpOperator->runASAP_SupportLess_test(true); // whether use initial guess
-    //ShapeUpOperator->runASAP_SupportLess_test2(false); // concavity consider
     ShapeUpOperator->runASAP_SupportLess_test3(); // good enough
 
     ShapeUpOperator->postProcess();
@@ -1142,7 +955,6 @@ void MainWindow::runDeformation_strengthReinforcement_ASAP() {
 
     bool preProcessFinish = ShapeUpOperator->preProcess_4StrengthReinforcement();
     if (preProcessFinish) {
-        //ShapeUpOperator->runASAP_StrengthReinforcement();
         ShapeUpOperator->runASAP_StrengthReinforcement_test(); //good enough
         ShapeUpOperator->postProcess();
         std::cout << "Finish strengthReinforcement ASAP deformation. " << std::endl;
@@ -1156,86 +968,10 @@ void MainWindow::runDeformation_strengthReinforcement_ASAP() {
     pGLK->Zoom_All_in_View();
 }
 
-void MainWindow::readStressField_strengthReinforcement_ASAP_stressLine() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-
-    DeformTet* ShapeUpOperator = new DeformTet();
-    ShapeUpOperator->initial(tet_Model,
-        ui->spinBox_shapeUpIterNum->value(),
-        ui->spinBox_innerIterNum->value(),
-        ui->doubleSpinBox_criticalTETWeight_SL->value(),
-        ui->doubleSpinBox_criticalTETWeight_SR->value(),
-        ui->doubleSpinBox_criticalTETWeight_SQC->value(),
-        ui->doubleSpinBox_criticalTETWeight_SQV->value(),
-        ui->doubleSpinBox_neighborScaleWeight->value(),
-        ui->doubleSpinBox_regularScaleWeight->value(),
-        ui->doubleSpinBox_globalQuatSmoothWeight->value(),
-        STRENGTH_REINFORCEMENT);
-    ShapeUpOperator->m_tensileRegionRatio = ui->doubleSpinBox_tensileRegionRatio->value();
-    ShapeUpOperator->m_compressRegionRatio = ui->doubleSpinBox_compressRegionRatio->value();
-
-    bool preProcessFinish = ShapeUpOperator->preProcess_4StrengthReinforcement_stressLine();
-    if (preProcessFinish) {
-        std::cout << "Pre-process finish. " << std::endl;
-        ShapeUpOperator_stressLine = ShapeUpOperator;
-    }
-    else {
-        std::cout << "Pre-process did not finish, please check the FEM file read. " << std::endl;
-    }
-
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
 
 
-void MainWindow::deleteFEAselection_strengthReinforcement_ASAP_stressLine() {
 
-    if (ShapeUpOperator_stressLine != NULL) {
-        ShapeUpOperator_stressLine->delete_selected_ele_stress_line();
-        std::cout << "delete_selected_ele_stress_line finish. " << std::endl;
-    }
-    else {
-        std::cout << "ShapeUpOperator_stressLine == NULL, please check the FEM file read. " << std::endl;
-    }
 
-    pGLK->refresh(true);
-    //pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::runDeformation_strengthReinforcement_ASAP_stressLine() {
-
-    if (ShapeUpOperator_stressLine != NULL) {
-
-        ShapeUpOperator_stressLine->runASAP_StrengthReinforcement_stressLine();
-        ShapeUpOperator_stressLine->postProcess();
-        std::cout << "Finish strengthReinforcement ASAP deformation. " << std::endl;
-        ui->pushButton_s3DeformFDM_inverseDeform->setEnabled(true);
-    }
-    else {
-        std::cout << "ShapeUpOperator_stressLine == NULL, please check the FEM file read. " << std::endl;
-    }
-
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-
-}
-
-void MainWindow::output_stress_field() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    FileIO* IO_operator = new FileIO();
-    IO_operator->output_stressField(tet_Model);
-    delete IO_operator;
-
-    std::cout << "Finish outputing stress field. " << std::endl;
-}
 
 void MainWindow::runDeformation_surfaceQuality_ASAP() {
 
@@ -1258,9 +994,7 @@ void MainWindow::runDeformation_surfaceQuality_ASAP() {
 
     bool preProcessFinish = ShapeUpOperator->preProcess_4SurfaceQuality(true);
     if (preProcessFinish) {
-        //ShapeUpOperator->runASAP_SurfaceQuality(); // get original ankleBaseV1 (user select) ^ true
         ShapeUpOperator->runASAP_SurfaceQuality_test(); // add innerLoop (user select) ^ true
-        //ShapeUpOperator->runASAP_SurfaceQuality_test2(); //automatically select the kept faces ^ false
         ShapeUpOperator->postProcess();
         std::cout << "Finish SURFACE_QUALITY ASAP deformation. " << std::endl;
         ui->pushButton_s3DeformFDM_inverseDeform->setEnabled(true);
@@ -1280,7 +1014,6 @@ void MainWindow::runDeformation_SL_SQ_ASAP() {
     }
 
     DeformTet* ShapeUpOperator = new DeformTet();
-    //auto ShapeUpOperator = std::make_shared<DeformTet>;
 
     ShapeUpOperator->initial(tet_Model,
         ui->spinBox_shapeUpIterNum->value(),
@@ -1304,9 +1037,7 @@ void MainWindow::runDeformation_SL_SQ_ASAP() {
 
     ShapeUpOperator->preProcess_4SupportLess(3); //different initial guess case   
     ShapeUpOperator->preProcess_4SurfaceQuality(true); // true -> select critical faces // false -> all of the boundary faces
-    //ShapeUpOperator->runASAP_Hybrid_SL_SQ();  // for bunny_cut3  
     ShapeUpOperator->runASAP_Hybrid_SL_SQ_test2();// real hybrid
-    //ShapeUpOperator->runASAP_Hybrid_SL_SQ_test(); // 1+1 fake hybrid
     ShapeUpOperator->postProcess();
     delete ShapeUpOperator;
 
@@ -1324,7 +1055,6 @@ void MainWindow::runDeformation_SR_SQ_ASAP() {
     }
 
     DeformTet* ShapeUpOperator = new DeformTet();
-    //auto ShapeUpOperator = std::make_shared<DeformTet>;
 
     ShapeUpOperator->initial(tet_Model,
         ui->spinBox_shapeUpIterNum->value(),
@@ -1353,7 +1083,6 @@ void MainWindow::runDeformation_SR_SQ_ASAP() {
     ShapeUpOperator->preProcess_4SurfaceQuality(true);// true -> select critical faces // false -> all of the boundary faces
     ShapeUpOperator->runASAP_Hybrid_SR_SQ(); // real hybrid
 
-    //ShapeUpOperator->runASAP_Hybrid_SR_SQ_test();// 1+1 fake hybrid
     ShapeUpOperator->postProcess();
     delete ShapeUpOperator;
 
@@ -1371,7 +1100,6 @@ void MainWindow::runDeformation_SL_SR_ASAP() {
     }
 
     DeformTet* ShapeUpOperator = new DeformTet();
-    //auto ShapeUpOperator = std::make_shared<DeformTet>;
 
     ShapeUpOperator->initial(tet_Model,
         ui->spinBox_shapeUpIterNum->value(),
@@ -1404,37 +1132,6 @@ void MainWindow::runDeformation_SL_SR_ASAP() {
     ShapeUpOperator->postProcess();
     delete ShapeUpOperator;
 
-    /*
-    //debug
-    //solved: isTensileorCompressSelect is added nice
-    QMeshPatch* tet_patch = (QMeshPatch*)tet_Model->GetMeshList().GetHead();
-    for (GLKPOSITION Pos = tet_patch->GetTetraList().GetHeadPosition(); Pos;) {
-        QMeshTetra* Tetra = (QMeshTetra*)tet_patch->GetTetraList().GetNext(Pos);
-
-        if (Tetra->isTensileorCompressSelect) {
-            for (int i = 0; i < 4; i++) {
-                Tetra->GetFaceRecordPtr(i + 1)->isSpecialShow = true;
-            }
-            //std::cout << "\nisTensileorCompressSelect" << std::endl;
-            for (int i = 0; i < 4; i++) {
-
-                QMeshFace* eachFace = Tetra->GetFaceRecordPtr(i + 1);
-
-                if (eachFace->GetLeftTetra() == NULL || eachFace->GetRightTetra() == NULL) {
-                    std::cout << "\n --------------------> this strength tet has boundary face" << std::endl;
-                    //eachFace->isSpecialShow = true;
-                    Eigen::Vector3d faceNormal;
-                    Eigen::Vector3d printingDir = { 0,1,0 };
-                    eachFace->CalPlaneEquation();
-                    eachFace->GetNormal(faceNormal[0], faceNormal[1], faceNormal[2]);
-                    double x = 30.0 * 3.1415926 / 180;
-                    if(faceNormal.dot(printingDir) < sin(x) && (Tetra->isOverhangTet))
-                        std::cout << "\n this strength tet has overhang face" << std::endl;
-                }
-            }
-        }
-    }
-    */
 
     std::cout << "Finish SupportLess_StrengthReinforcement ASAP deformation. " << std::endl;
     ui->pushButton_s3DeformFDM_inverseDeform->setEnabled(true);
@@ -1450,7 +1147,6 @@ void MainWindow::runDeformation_SL_SR_SQ_ASAP() {
     }
 
     DeformTet* ShapeUpOperator = new DeformTet();
-    //auto ShapeUpOperator = std::make_shared<DeformTet>;
 
     ShapeUpOperator->initial(tet_Model,
         ui->spinBox_shapeUpIterNum->value(),
@@ -1477,7 +1173,6 @@ void MainWindow::runDeformation_SL_SR_SQ_ASAP() {
 
     bool preProcessFinish = ShapeUpOperator->preProcess_4StrengthReinforcement();
     if (preProcessFinish == false) { std::cout << "Pre-process did not finish, please check the FEM file read. " << std::endl; return; }
-    //ShapeUpOperator->find_bestPrintingOrientation(false);
     ShapeUpOperator->preProcess_4SupportLess(3); //different initial guess case
     ShapeUpOperator->preProcess_4SurfaceQuality(true);// true -> select critical faces // false -> all of the boundary faces
     ShapeUpOperator->runASAP_Hybrid_SL_SR_SQ();
@@ -1490,18 +1185,6 @@ void MainWindow::runDeformation_SL_SR_SQ_ASAP() {
     pGLK->Zoom_All_in_View();
 }
 
-void MainWindow::output_vectorVSobjective(){
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    FileIO* IO_operator = new FileIO();
-    IO_operator->outputComparison_VectorField_vs_Objective(tet_Model, S3_case);
-    delete IO_operator;
-
-    std::cout << "Finish outputing Vector Field VS objectives. " << std::endl;
-}
 
 void MainWindow::inverseDeformation() {
 
@@ -1518,7 +1201,6 @@ void MainWindow::inverseDeformation() {
             && (S3_case == SURFACE_QUALITY && tet_Model->getModelName() != "curvedprinting")
             && (S3_case == SURFACE_QUALITY && tet_Model->getModelName() != "wedge")
            )
-        //|| (S3_case == SURFACE_QUALITY)
         || S3_case == HYBRID_SL_SQ
         || S3_case == HYBRID_SR_SQ
         || S3_case == HYBRID_SL_SR
@@ -1565,12 +1247,10 @@ void MainWindow::inverseDeformation() {
 
         // get a smoothed scalar field (for further support generation)
         this->_scalarField_2_vectorField(true);
-        //if (tet_Model->getModelName() != "AnkleBaseV1") {
         if (S3_case == SUPPORT_LESS
             || S3_case == STRENGTH_REINFORCEMENT 
             || S3_case == HYBRID_SL_SR
             || (S3_case == SURFACE_QUALITY && tet_Model->getModelName() != "AnkleBaseV1")
-            //|| S3_case == HYBRID_SL_SQ
             || (S3_case == HYBRID_SL_SR_SQ && planar_printing_Button)
             ) {
             this->_vectorField_smooth(10, true);
@@ -1638,29 +1318,13 @@ void MainWindow::inverseDeformation() {
     else {
         ui->pushButton_adaptiveHeightSlicing->setEnabled(true);
         ui->pushButton_isoLayerGeneration->setEnabled(true);
-        //ui->checkBox_outputLayer->setChecked(true);
     }
-    //ui->pushButton_isoLayerGeneration->setEnabled(true);
-    //ui->pushButton_output_QvectorField->setEnabled(true);
-    //ui->pushButton_output_ScalarOrHeight_Field->setEnabled(true);
     tetMesh->drawStressField = false;
     std::cout << "\nFinish inverse deformation. " << std::endl;
     pGLK->refresh(true);
     pGLK->Zoom_All_in_View();
 }
 
-void MainWindow::output_Qvector_field() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    FileIO* IO_operator = new FileIO();
-    IO_operator->output_Quaternion_VectorField(tet_Model);
-    delete IO_operator;
-
-    std::cout << "Finish outputing Quaternion Vector field. " << std::endl;
-}
 
 void MainWindow::output_ScalarOrHeight_field() {
 
@@ -1669,32 +1333,17 @@ void MainWindow::output_ScalarOrHeight_field() {
         std::cerr << "There is no Tet mesh, please check." << std::endl; return;
     }
     FileIO* IO_operator = new FileIO();
-    //IO_operator->output_ScalarOrHeight_field(tet_Model, ui->checkBox_scalarOrHeight_field->isChecked());
     delete IO_operator;
 
     std::cout << "Finish outputing Scalar/Height field. " << std::endl;
 }
 
-void MainWindow::output_materialRot_4CAE() {
-
-    PolygenMesh* tet_Model = this->_detectPolygenMesh(TET_MODEL);
-    if (tet_Model == NULL) {
-        std::cerr << "There is no Tet mesh, please check." << std::endl; return;
-    }
-    FileIO* IO_operator = new FileIO();
-    IO_operator->output_materialRotation_4CAE(tet_Model);
-    delete IO_operator;
-
-    std::cout << "Finish outputing material orientation for CAE. " << std::endl;
-
-}
 
 int MainWindow::_mark_SurfaceKeep_region(QMeshPatch* patch) {
 
     bool allNodeChecked = true;
     int splitTime = 0;
 
-    // initial the index of surface protect node with -1;
     for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
         QMeshNode* thisNode = (QMeshNode*)patch->GetNodeList().GetNext(Pos);
         if (thisNode->inner) continue;
@@ -1759,7 +1408,6 @@ void MainWindow::_surfaceKeepRegion_flooding(QMeshPatch* patch, int index) {
             }
         }
     }
-    //cout << "This iteration adding node number = " << StopFlag << endl;
 
     if (StopFlag > 0) _surfaceKeepRegion_flooding(patch, index);
 }
@@ -1784,18 +1432,6 @@ void MainWindow::_scalarField_2_vectorField_unNormalized(QMeshPatch* patch) {
         vector_Scale_ratio = 1.0 / Tetra->vectorField.norm(); // actually use the final vector length
 
         /*added for test face direction*/
-        //if (Tetra->containProtectSurface) {
-        //	QMeshFace* protectFace;
-        //	for (int j = 0; j < 4; j++) {
-        //		protectFace = Tetra->GetFaceRecordPtr(j + 1);
-        //		if (protectFace->isQualityProtectFace) break;
-        //	}
-        //	protectFace->CalPlaneEquation();
-        //	Eigen::Vector3d face_Normal;
-        //	protectFace->GetNormal(face_Normal[0], face_Normal[1], face_Normal[2]);
-        //	Tetra->vectorField = face_Normal;
-        //	if(face_Normal[1]<0)	Tetra->vectorField = -face_Normal;
-        //}
     }
     for (GLKPOSITION Pos = patch->GetTetraList().GetHeadPosition(); Pos;) {
         QMeshTetra* Tetra = (QMeshTetra*)patch->GetTetraList().GetNext(Pos);
@@ -1883,7 +1519,6 @@ void MainWindow::_vectorField_2_scalarField_withHardConstrain(QMeshPatch* tetMes
         double weight = 1.0;
 
         //bottom region should be preserved, yoga 3D model is not sutible for this!
-        //if (Tetra->isBottomTet) weight = 5.0;
 
         for (int i = 0; i < 3; i++) b(Tetra->surfaceKeepIndex * 3 + i) = Tetra->vectorField(i) * weight; // infill B
 
@@ -1947,135 +1582,7 @@ void MainWindow::_compScalarField_normalizedValue(QMeshPatch* tetMesh) {
     }
 }
 
-void MainWindow::_compVectorField_smooth_withHardConstrain(QMeshPatch* tetMesh) {
 
-    int index = 0;
-    for (GLKPOSITION Pos = tetMesh->GetTetraList().GetHeadPosition(); Pos;) {
-        QMeshTetra* Tetra = (QMeshTetra*)tetMesh->GetTetraList().GetNext(Pos);
-
-        if (Tetra->containProtectSurface) 	Tetra->surfaceKeepIndex = -1;
-        else { Tetra->surfaceKeepIndex = index; index++; }
-
-    }
-    int eleNum = index;
-
-    std::cout << " -- none surfaceKeep element number = " << eleNum << std::endl;
-
-    //initialize matrix for global vector field smooth
-    Eigen::SparseMatrix<double> Parameter(eleNum, eleNum); //A
-
-    std::vector<Eigen::VectorXd>  vectorField_unNormalized(3); //x
-    for (int i = 0; i < 3; i++) { vectorField_unNormalized[i] = Eigen::VectorXd::Zero(eleNum); }
-
-    std::vector<Eigen::VectorXd> b(3); //b (infill B with zero)
-    for (int i = 0; i < 3; i++) { b[i] = Eigen::VectorXd::Zero(eleNum); }
-
-    std::vector<Eigen::Triplet<double>> ParaTriplet;
-
-    for (GLKPOSITION Pos = tetMesh->GetTetraList().GetHeadPosition(); Pos;) {
-        QMeshTetra* Tetra = (QMeshTetra*)tetMesh->GetTetraList().GetNext(Pos);
-
-        if (Tetra->surfaceKeepIndex < 0) continue;
-        int idx = Tetra->surfaceKeepIndex;
-        std::vector< QMeshTetra* > Tetra_neighbSet;
-        _detect_Neighbor_Tetrahedral(Tetra_neighbSet, Tetra, false);
-
-
-        ParaTriplet.push_back(Eigen::Triplet<double>(idx, idx, 1.0));
-        for (int i = 0; i < Tetra_neighbSet.size(); i++) {
-
-            if (Tetra_neighbSet[i]->surfaceKeepIndex >= 0) {
-                // infill A
-                ParaTriplet.push_back(Eigen::Triplet<double>(
-                    idx, Tetra_neighbSet[i]->surfaceKeepIndex, -1.0 / Tetra_neighbSet.size()));
-            }
-            else {
-                //constrain to B
-                for (int j = 0; j < 3; j++) {
-                    b[j](idx) = 1.0 / Tetra_neighbSet.size() * Tetra_neighbSet[i]->vectorField(j);
-                }
-            }
-        }
-
-    }
-    Parameter.setFromTriplets(ParaTriplet.begin(), ParaTriplet.end());
-
-    Eigen::SparseMatrix<double> ATA(eleNum, eleNum);
-    ATA = Parameter.transpose() * Parameter;
-    Eigen::SparseLU <Eigen::SparseMatrix<double>> Solver;
-    Solver.compute(ATA);
-
-    std::vector<Eigen::VectorXd> ATb(3);
-    for (int i = 0; i < 3; i++) {
-        ATb[i] = Parameter.transpose() * b[i];
-        vectorField_unNormalized[i] = Solver.solve(ATb[i]); // new vector field
-    }
-
-    for (GLKPOSITION Pos = tetMesh->GetTetraList().GetHeadPosition(); Pos;) {
-        QMeshTetra* Tetra = (QMeshTetra*)tetMesh->GetTetraList().GetNext(Pos);
-        if (Tetra->surfaceKeepIndex < 0) continue;
-        else
-            for (int i = 0; i < 3; i++) {
-                Tetra->vectorField[i] = vectorField_unNormalized[i](Tetra->surfaceKeepIndex);
-            }
-    }
-    std::cout << " Finish compute vector field by hard constrain method" << std::endl;
-}
-
-//neighb_type == true; // use node to detect neighbor
-//neighb_type == false;// use face to detect neighbor
-void MainWindow::_detect_Neighbor_Tetrahedral(std::vector< QMeshTetra* >& TetraSet, 
-    QMeshTetra* Tetra, bool neighb_type) {
-
-    //using node to find neighbor tetrahedral 
-    if (neighb_type) {
-        for (int i = 0; i < 4; i++) {
-            QMeshNode* thisNode = Tetra->GetNodeRecordPtr(i + 1);
-            for (GLKPOSITION Pos = thisNode->GetTetraList().GetHeadPosition(); Pos;) {
-                QMeshTetra* ConnectTetra = (QMeshTetra*)thisNode->GetTetraList().GetNext(Pos);
-
-                if (ConnectTetra == Tetra) continue;
-                bool exist_in_set = false;
-
-                for (int j = 0; j < TetraSet.size(); j++) {
-                    if (ConnectTetra->GetIndexNo() == TetraSet[j]->GetIndexNo()) {
-                        exist_in_set = true; break;
-                    }
-                }
-                if (exist_in_set) continue;
-
-                //the connected tetra has not being processed before
-                TetraSet.push_back(ConnectTetra);
-            }
-        }
-    }
-
-
-    //using face to find neighbor tetrahedral 
-    else {
-        for (int i = 0; i < 4; i++) {
-            QMeshFace* thisFace = Tetra->GetFaceRecordPtr(i + 1);
-
-            if (thisFace->GetLeftTetra() == NULL || thisFace->GetRightTetra() == NULL) continue;
-
-            QMeshTetra* ConnectTetra = thisFace->GetRightTetra();
-            if (Tetra == ConnectTetra) ConnectTetra = thisFace->GetLeftTetra();
-
-            if (ConnectTetra == Tetra) continue;
-            bool exist_in_set = false;
-
-            for (int j = 0; j < TetraSet.size(); j++) {
-                if (ConnectTetra->GetIndexNo() == TetraSet[j]->GetIndexNo()) {
-                    exist_in_set = true; break;
-                }
-            }
-            if (exist_in_set) continue;
-
-            //the connected tetra has not being processed before
-            TetraSet.push_back(ConnectTetra);
-        }
-    }
-}
 
 void MainWindow::curvedLayer_Generation() {
 
@@ -2096,8 +1603,6 @@ void MainWindow::curvedLayer_Generation() {
     slicer->generateIsoSurface(isoLayerSet, ui->spinBox_isoLayerNumber->value());
     ui->spinBox_ShowLayerIndex->setMinimum((int)0);
     delete slicer;
-    //for (int i = 0; i < 1; i++) slicer->smoothingIsoSurface(isoLayerSet);
-    //slicer->outputSurfaceMesh(isoLayerSet, ui->checkBox_outputLayer->isChecked());
     
 
     ui->radioButton_compatibleLayer->setEnabled(false);
@@ -2128,12 +1633,9 @@ void MainWindow::adaptiveHeight_curvedLayer_Generation() {
 
     PolygenMesh* isoLayerSet = this->_buildPolygenMesh(CURVED_LAYER, "isoLayers");
     IsoLayerGeneration* slicer = new IsoLayerGeneration(model);
-    //slicer->generateIsoSurface(isoLayerSet, ui->spinBox_isoLayerNumber->value());
     slicer->generateIsoSurface_adaptiveDistanceControl(isoLayerSet, 0.4, 1.0);
     ui->spinBox_ShowLayerIndex->setMinimum((int)0);
 
-    //for (int i = 0; i < 1; i++) slicer->smoothingIsoSurface(isoLayerSet);
-    //slicer->outputSurfaceMesh(isoLayerSet, ui->checkBox_outputLayer->isChecked());
     delete slicer;
 
     ui->spinBox_ShowLayerIndex->setMaximum(isoLayerSet->GetMeshList().GetCount() - 1);
@@ -2142,370 +1644,18 @@ void MainWindow::adaptiveHeight_curvedLayer_Generation() {
     pGLK->Zoom_All_in_View();
 }
 
-void MainWindow::show_ScaleValue() {
 
-    //0-NONE;1-X;2-Y;3-Z;4-Average
-    int scaleValue_Direction = 0;// ui->comboBox_scaleValueDirection->currentIndex();
 
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh detected!" << std::endl; return; }
-    QMeshPatch* patch = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    if (scaleValue_Direction == 0) {
-        std::cout << "NO scale value show!" << std::endl;
-
-        for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-            QMeshFace* face = (QMeshFace*)patch->GetTetraList().GetNext(Pos);
-
-            face->show_scale_value = false;
-        }
-        pGLK->refresh(true);
-        return;
-    }
-
-    for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-        QMeshFace* face = (QMeshFace*)patch->GetTetraList().GetNext(Pos);
-
-        face->show_scale_value = true;
-
-        QMeshTetra* leftTetra = face->GetLeftTetra();
-        QMeshTetra* rightTetra = face->GetRightTetra();
-        Eigen::Vector3d scaleVector = Eigen::Vector3d::Zero();
-        if (leftTetra != NULL && rightTetra != NULL)
-            scaleVector = (rightTetra->scaleValue_vector + leftTetra->scaleValue_vector) / 2.0;
-        else if (leftTetra != NULL && rightTetra == NULL)
-            scaleVector = leftTetra->scaleValue_vector;
-        else if (leftTetra == NULL && rightTetra != NULL)
-            scaleVector = rightTetra->scaleValue_vector;
-        else
-            std::printf("Error: face topology error!");
-
-        if (scaleValue_Direction == 1) {
-            face->scale_value_onFace = scaleVector[0];
-        }
-        else if (scaleValue_Direction == 2) {
-            face->scale_value_onFace = scaleVector[1];
-        }
-        else if (scaleValue_Direction == 3) {
-            face->scale_value_onFace = scaleVector[2];
-        }
-        else if (scaleValue_Direction == 4) {
-            face->scale_value_onFace = scaleVector.sum() / scaleVector.size();
-        }
-        else { std::cout << "Error: no other case for scale show!" << std::endl; }
-
-        //std::cout << face->scale_value_onFace << std::endl;
-    }
-    pGLK->refresh(true);
-}
-
-void MainWindow::split_Show_TET_Mesh() {
-
-    //0-X;1-Y;2-Z
-    int plane_Move = 0;// ui->comboBox_planeDir->currentIndex();
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh detected!" << std::endl; return; }
-    QMeshPatch* patch = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    //refesh inner flag
-    for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(Pos);
-
-        if (face->GetLeftTetra() && face->GetRightTetra()) { face->inner = true; }
-        else face->inner = false;
-
-        face->show_innerFace_split = false;
-    }
-
-    //get boundary of mesh
-    double xmin, ymin, zmin, xmax, ymax, zmax;
-    patch->ComputeBoundingBox(xmin, ymin, zmin, xmax, ymax, zmax);
-    xmin *= 1.1;	ymin *= 1.1;	zmin *= 1.1;
-    xmax *= 1.1;	ymax *= 1.1;	zmax *= 1.1;
-
-    //get plane position
-    double t = 0;// ui->horizontalSlider_slice_Multi_dir->value() / 100.0;
-    Eigen::Vector3d plane_Position =
-    { (1 - t) * xmin + t * xmax,(1 - t) * ymin + t * ymax,(1 - t) * zmin + t * zmax };
-
-    for (GLKPOSITION Pos = patch->GetTetraList().GetHeadPosition(); Pos;) {
-        QMeshTetra* Tetra = (QMeshTetra*)patch->GetTetraList().GetNext(Pos);
-        Tetra->show_innerTet_split = false;
-
-        int temp_count = 0;
-        for (int k = 0; k < 4; k++) {
-            QMeshNode* eachNode = Tetra->GetNodeRecordPtr(k + 1);
-            Eigen::Vector3d node_coord3D;
-            eachNode->GetCoord3D(node_coord3D[0], node_coord3D[1], node_coord3D[2]);
-            if (node_coord3D[plane_Move] < plane_Position[plane_Move])
-                temp_count++;
-        }
-        // mark the Split inner face
-        if (temp_count == 3 || temp_count == 2 || temp_count == 1) {
-            Tetra->show_innerTet_split = true;
-            for (int i = 0; i < 4; i++) {
-                Tetra->GetFaceRecordPtr(i + 1)->show_innerFace_split = true;
-            }
-        }
-        // hide the part outside the range
-        if (temp_count == 0) {
-            for (int i = 0; i < 4; i++) {
-                Tetra->GetFaceRecordPtr(i + 1)->inner = true;
-            }
-        }
-        // remove overlap innerFace Case 1
-        for (int i = 0; i < 4; i++) {
-            QMeshFace* eachFace = Tetra->GetFaceRecordPtr(i + 1);
-
-            int temp_count2 = 0;
-            for (int j = 0; j < 3; j++) {
-                QMeshNode* eachNode = eachFace->GetNodeRecordPtr(j);
-                Eigen::Vector3d node_coord3D;
-                eachNode->GetCoord3D(node_coord3D[0], node_coord3D[1], node_coord3D[2]);
-                if (node_coord3D[plane_Move] < plane_Position[plane_Move])
-                    temp_count2++;
-            }
-            if (temp_count2 == 3) eachFace->show_innerFace_split = false;
-        }
-    }
-
-    // remove overlap innerFace Case 2
-    for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(Pos);
-
-        if (face->GetLeftTetra() == NULL || face->GetRightTetra() == NULL) continue;
-
-        if (face->GetLeftTetra()->show_innerTet_split
-            && face->GetRightTetra()->show_innerTet_split)
-            face->show_innerFace_split = false;
-    }
-
-    //////////////////////////////////////////////////////////////////////////////////////////////
-
-    // give flag of innerEdge for split 
-    for (GLKPOSITION Pos = patch->GetEdgeList().GetHeadPosition(); Pos;) {
-        QMeshEdge* edge = (QMeshEdge*)patch->GetEdgeList().GetNext(Pos);
-
-        edge->show_innerEdge_split = false;
-    }
-    for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(Pos);
-
-        if (face->show_innerFace_split) {
-            for (int i = 0; i < 3; i++) {
-                face->GetEdgeRecordPtr(i + 1)->show_innerEdge_split = true;
-            }
-        }
-    }
-
-    // give flag of inner for Edge
-    for (GLKPOSITION Pos = patch->GetEdgeList().GetHeadPosition(); Pos;) {
-        QMeshEdge* edge = (QMeshEdge*)patch->GetEdgeList().GetNext(Pos);
-
-        edge->inner = true;
-    }
-    for (GLKPOSITION Pos = patch->GetFaceList().GetHeadPosition(); Pos;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(Pos);
-
-        if (face->GetLeftTetra() == NULL || face->GetRightTetra() == NULL) {
-            for (int i = 0; i < 3; i++) {
-                face->GetEdgeRecordPtr(i + 1)->inner = false;
-            }
-        }
-    }
-    for (GLKPOSITION Pos = patch->GetEdgeList().GetHeadPosition(); Pos;) {
-        QMeshEdge* edge = (QMeshEdge*)patch->GetEdgeList().GetNext(Pos);
-
-        Eigen::Vector3d sNode_xyz = Eigen::Vector3d::Zero();
-        Eigen::Vector3d eNode_xyz = Eigen::Vector3d::Zero();
-        edge->GetStartPoint()->GetCoord3D(sNode_xyz[0], sNode_xyz[1], sNode_xyz[2]);
-        edge->GetEndPoint()->GetCoord3D(eNode_xyz[0], eNode_xyz[1], eNode_xyz[2]);
-
-        if ((sNode_xyz[plane_Move] > plane_Position[plane_Move]) && 
-            (eNode_xyz[plane_Move] > plane_Position[plane_Move]) &&
-            (edge->inner == false)
-            ) {
-            edge->inner = true;
-        }
-    }
-
-    pGLK->refresh(true);
-}
-
-void MainWindow::model_ROT_MOVE() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    std::string modelName = tetModel->getModelName();
-    if (modelName == "bridgeSmall") this->_setParameter(180.0, 0.0, 20.0);
-    else if (modelName == "bridgeSmall_new") this->_setParameter(180.0, 0.0, 20.0);
-    else if (modelName == "Shelf_Bracket") this->_setParameter(15.0, 0.0, 0.0);
-    else if (modelName == "topopt_new") this->_setParameter(145.0, 0.0, 5.0);
-    else if (modelName == "topopt_new2") this->_setParameter(145.0, 0.0, 5.0);
-    else if (modelName == "GEbracket") this->_setParameter(-10.0, 90.0, 15.0);
-    else if (modelName == "fertility") this->_setParameter(-100.0, 0.0, 0.0);
-    else if (modelName == "airbus_topopt") this->_setParameter(-20.0, 90.0, 20.0);
-    //else if (modelName == "airbus_topopt") this->_setParameter(130.0, 90.0, 20.0);
-    else this->_setParameter(0.0, 0.0, 0.0);
-
-    fabriOperator = new Fabrication();
-    fabriOperator->initial(model);
-    //fabriOperator->mode_RotMov_4fabrication(ui->doubleSpinBox_rot_phi->value(), 
-    //    ui->doubleSpinBox_rot_theta->value(), ui->doubleSpinBox_modelHeight_y->value());
-    delete fabriOperator;
-
-    this->_scalarField_2_vectorField(true);//update vector field
-
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
 
 void MainWindow::_setParameter(double rot_phi, double rot_theta, double modelHeight_y) {
 
-    //ui->doubleSpinBox_rot_phi->setValue(rot_phi);
-    //ui->doubleSpinBox_rot_theta->setValue(rot_theta);
-    //ui->doubleSpinBox_modelHeight_y->setValue(modelHeight_y);
 }
 
-void MainWindow::concave_Detect_vector() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    fabriOperator = new Fabrication();
-    fabriOperator->initial(model);
-    fabriOperator->concaveVector_detection();
-
-    pGLK->refresh(true);
-}
-
-void MainWindow::concave_Smooth_vector() {
-
-    fabriOperator->concaveVector_smooth();
-    delete fabriOperator;
-    updateTree();
-    pGLK->refresh(true);
-}
-
-void MainWindow::concave_Detect_Smooth_vector() {
 
 
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
 
-    fabriOperator = new Fabrication();
-    fabriOperator->initial(model);
 
-    //for (int i = 0; i < ui->spinBox_concaveDetecSmooth_loopTime->value(); i++) {
-    //    fabriOperator->concaveVector_detection();
-    //    fabriOperator->concaveVector_smooth();
-    //}
-    delete fabriOperator;
 
-    this->_vectorField_2_scalarField(false);
-    pGLK->refresh(true);
-}
-
-void MainWindow::collisionChecking_layer() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    PolygenMesh* isoLayerSet = this->_detectPolygenMesh(CURVED_LAYER);
-    if (isoLayerSet == nullptr) { std::cerr << "No initial curved layers is detected!" << std::endl; return; }
-
-    QMeshPatch* nozzle = this->_detectPolygenMesh(CNC_PRT, "nozzle");
-    if (nozzle == nullptr) { std::cerr << "No nozzle is detected!" << std::endl; return;}
-
-    fabriOperator = new Fabrication();
-    fabriOperator->initial(model, isoLayerSet, nozzle);
-    bool existCollision = fabriOperator->collisionChecking();
-
-    if (existCollision == false) {
-
-        // remove the layers if there is no collision
-        isoLayerSet->ClearAll();
-        polygenMeshList.Remove(isoLayerSet);
-
-        std::cout << "There is no collision after checking each layer.\n" << std::endl;
-        //ui->pushButton_collisionAware_flattening->setEnabled(false);
-        delete fabriOperator;
-
-    }
-    else {
-        std::cout << "There is collision, please do the flattening operation.\n" << std::endl;
-        //ui->pushButton_collisionAware_flattening->setEnabled(true);
-        //ui->pushButton_remarkCollisionTetra->setEnabled(true);
-    }
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::reMark_collisionVector() {
-
-    PolygenMesh* polygenMesh = (PolygenMesh*)polygenMeshList.GetHead();
-    if (polygenMesh == NULL || polygenMesh->meshType != TET_MODEL) {
-        std::printf(" -- system contains no tet model, return! \n");
-        return;
-    }
-    QMeshPatch* patch = (QMeshPatch*)polygenMesh->GetMeshList().GetHead();
-
-    for (GLKPOSITION pos = patch->GetTetraList().GetHeadPosition(); pos != nullptr;) {
-        QMeshTetra* tetra = (QMeshTetra*)patch->GetTetraList().GetNext(pos);
-
-        for (int i = 0; i < 4; i++) {
-            if (tetra->GetNodeRecordPtr(i + 1)->isHandle) {
-                tetra->isCollisionTetra = true;
-                break;
-            }
-        }
-    }
-
-    for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
-        QMeshNode* Node = (QMeshNode*)patch->GetNodeList().GetNext(Pos);
-
-        Node->isHandle = false;
-    }
-    for (GLKPOSITION pos = patch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(pos);
-
-        face->isHandleDraw = false;
-    }
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-    printf("Finish modifying the selected vector of tetrahedron.\n");
-}
-
-void MainWindow::collisionAware_Flattening() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    PolygenMesh* isoLayerSet = this->_detectPolygenMesh(CURVED_LAYER);
-    if (isoLayerSet == nullptr) { std::cerr << "No initial curved layers detected!" << std::endl; return; }
-
-    fabriOperator->collisionAware_flattening();
-    delete fabriOperator;
-
-    isoLayerSet->ClearAll();
-    polygenMeshList.Remove(isoLayerSet);
-
-    this->_vectorField_2_scalarField(false);
-    std::cout << "Finish collision-aware flattening generation, please slice again." << std::endl;
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
 
 void MainWindow::_input_CNC_part() {
 
@@ -2637,7 +1787,6 @@ void MainWindow::_vectorField_2_scalarField(bool Up_Vector_Direction) {
     QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
 
     Eigen::SparseMatrix<double> Parameter(3 * model->GetTetraNumber(), model->GetNodeNumber()); //A
-    //std::cout << 3 * model->GetTetraNumber() << "," << model->GetNodeNumber() << std::endl;
 
     Eigen::VectorXd guideField(model->GetNodeNumber()); //x
 
@@ -2697,153 +1846,8 @@ void MainWindow::_vectorField_2_scalarField(bool Up_Vector_Direction) {
     }
 }
 
-//compute initial Guess SupportEnvelope
-void MainWindow::initial_Guess_SupportEnvelope_Generation() {
 
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
 
-    QMeshPatch* platform = this->_detectPolygenMesh(CNC_PRT, "platform");
-    if (platform == nullptr) { std::cerr << "No platform is detected!" << std::endl; return; }
-
-    PolygenMesh* supportModelSet = _buildPolygenMesh(SUPPORT_RAY, "Support_Ray");
-
-    if (tetModel == NULL || platform == NULL || supportModelSet == NULL)
-        std::cout << "There is no needed PolygenMesh, please check" << std::endl;
-
-    supportGene = new SupportGeneration();
-    supportGene->initial(model, platform, supportModelSet);
-    supportGene->initial_Guess_SupportEnvelope();           //get support node
-    supportGene->collect_Support_Polyline_fromTETsurface(); //collect support node and edge
-    supportGene->compute_initialGuess_EnvelopeHull();       //build convex hull of initial guess
-    supportGene->outputMaterial_4_envelopHullGeneration();  //output the tet and conveHull
-
-    std::cout << "\nFinish initial guess support envelope generation STEP 1." << std::endl;
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
-
-//compute initial Guess SupportEnvelope_plus
-void MainWindow::initial_Guess_SupportEnvelope_Generation_plus() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    PolygenMesh* supportModelSet = _detectPolygenMesh(SUPPORT_RAY);
-    if (supportModelSet == NULL)
-        std::cout << "There is no supportModel PolygenMesh, please check!" << std::endl;
-
-    //input 2 source mesh: tet_surface , remeshed convexHull
-    char filename[1024];
-    sprintf(filename, "%s%s%s", "../DataSet/support_convex/", model->patchName.c_str(),"_ConvexHull.obj");
-    QMeshPatch* remeshedCH = new QMeshPatch;
-    remeshedCH->SetIndexNo(supportModelSet->GetMeshList().GetCount()); //index begin from 0
-    supportModelSet->GetMeshList().AddTail(remeshedCH);
-    remeshedCH->inputOBJFile(filename, false);
-    //
-    sprintf(filename, "%s%s%s", "../DataSet/support_convex/", model->patchName.c_str(), "_tetSurface.obj");
-    QMeshPatch* tet_surface = new QMeshPatch;
-    tet_surface->SetIndexNo(supportModelSet->GetMeshList().GetCount()); //index begin from 0
-    supportModelSet->GetMeshList().AddTail(tet_surface);
-    tet_surface->inputOBJFile(filename, false);
-
-    //output combined model for tetgen
-    supportGene->outputMaterial_4_envelopHullGeneration_plus(); 
-    delete supportGene;
-
-    std::cout << "\nFinish initial guess support envelope generation STEP 2." << std::endl;
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::compatibleLayer_Generation() {
-
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == nullptr) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
-
-    PolygenMesh* supportModelSet = _detectPolygenMesh(SUPPORT_RAY);
-    if (supportModelSet == NULL) {
-        supportModelSet = _buildPolygenMesh(SUPPORT_RAY, "Support_Ray");
-    }
-    else {
-        supportModelSet->ClearAll();
-        //polygenMeshList.Remove(supportModelSet);
-        std::cout << "There is already existing a supportModel PolygenMesh, it has been reconstructed!" << std::endl;
-    }
-    //input tetSurface mesh
-    char filename[1024];
-    sprintf(filename, "%s%s%s", "../DataSet/support_convex/", model->patchName.c_str(), "_tetSurface.obj");
-    QMeshPatch* model_surface = new QMeshPatch;
-    model_surface->SetIndexNo(supportModelSet->GetMeshList().GetCount()); //index begin from 0
-    supportModelSet->GetMeshList().AddTail(model_surface);
-    model_surface->inputOBJFile(filename, false);
-
-    //input support Tet 
-    sprintf(filename, "%s%s%s", "../DataSet/TET_MODEL/", model->patchName.c_str(), "_supportTet.tet");
-    PolygenMesh* support_tetModel = this->_buildPolygenMesh(SUPPORT_TET_MODEL, model->patchName + "_Support");
-    QMeshPatch* patch_supportTet = new QMeshPatch;
-    patch_supportTet->SetIndexNo(support_tetModel->GetMeshList().GetCount()); //index begin from 0
-    support_tetModel->GetMeshList().AddTail(patch_supportTet);
-    patch_supportTet->inputTETFile(filename, false);
-
-    supportGene = new SupportGeneration();
-    supportGene->initial(model, model_surface, patch_supportTet);
-    
-    //avoid detecting boundary repeatly
-    sprintf(filename, "%s%s%s", "../DataSet/TET_MODEL/", model->patchName.c_str(), "_supportTet_hollowed.tet");
-    std::ifstream f(filename);
-    if (f.good()) {
-        std::cout << model->patchName << "_supportTet_hollowed.tet is existed." << std::endl;
-    }
-    else {
-        supportGene->boundary_Detection();//and generate a hollowed support space
-    }
-    
-    support_tetModel->ClearAll();
-    //sprintf(filename, "%s%s%s", "../DataSet/TET_MODEL/", model->patchName.c_str(), "_supportTet_hollowed.tet");
-    QMeshPatch* patch_supportTet_hollowed = new QMeshPatch;
-    patch_supportTet_hollowed->SetIndexNo(support_tetModel->GetMeshList().GetCount()); //index begin from 0
-    support_tetModel->GetMeshList().AddTail(patch_supportTet_hollowed);
-    patch_supportTet_hollowed->inputTETFile(filename, false);
-    if (support_tetModel->GetMeshList().GetCount() != 1) 
-        std::cout << "the mesh number should be 1, please check." << std::endl;
-
-    //scalar & vector transfer
-    supportGene->update_supportTet_2_hollowed(patch_supportTet_hollowed);
-    supportGene->transfer_ScalarField_2_supportSpace();
-    supportGene->transfer_VectorField_2_supportSpace();
-    supportGene->scalarField_4_supportSpace();
-
-    //updateTree();
-    //pGLK->refresh(true);
-    //return;
-
-    //generate compatible layers
-    PolygenMesh* compatible_isoLayerSet = this->_buildPolygenMesh(CURVED_LAYER, "compatible_isoLayers");
-    IsoLayerGeneration* slicer = new IsoLayerGeneration(model);
-    slicer->generateIsoSurface(compatible_isoLayerSet, ui->spinBox_isoLayerNumber->value());
-    slicer->generateIsoSurface_support(
-        compatible_isoLayerSet, patch_supportTet_hollowed, ui->spinBox_isoLayerNumber->value());
-    delete slicer;
-    ui->spinBox_ShowLayerIndex->setMinimum((int)0);
-    ui->radioButton_compatibleLayer->setEnabled(true);
-    ui->spinBox_ShowLayerIndex->setMaximum(compatible_isoLayerSet->GetMeshList().GetCount() - 1);
-    //ui->pushButton_remarkOverhangFace->setEnabled(true);
-
-    //organize the compatible layers
-    supportGene->organize_compatibleLayer_Index(compatible_isoLayerSet,
-        compatible_isoLayerSet->GetMeshList().GetCount() - ui->spinBox_isoLayerNumber->value());
-    supportGene->output_compatibleLayer_4_remesh(compatible_isoLayerSet);
-    delete supportGene;
-
-    std::cout << "\nFinish compatible layers generation." << std::endl;
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
 
 //change the maxLayer number
 void MainWindow::change_maxLayerNum_normalORcompatible() {
@@ -2867,147 +1871,10 @@ void MainWindow::change_maxLayerNum_normalORcompatible() {
     }
 }
 
-void MainWindow::mark_OverhangFace() {
 
-    supportGene = new SupportGeneration();
 
-    PolygenMesh* tetModel = this->_detectPolygenMesh(TET_MODEL);
-    if (tetModel == NULL) { std::cerr << "No tet mesh is detected!" << std::endl; return; }
-    QMeshPatch* model = (QMeshPatch*)tetModel->GetMeshList().GetHead();
 
-    PolygenMesh* compatible_isoLayerSet = this->_detectPolygenMesh(CURVED_LAYER);
-    if (compatible_isoLayerSet == NULL) {
-        compatible_isoLayerSet = this->_buildPolygenMesh(CURVED_LAYER, "compatible_isoLayers");
-    }
-    else {
-        compatible_isoLayerSet->ClearAll();
-        std::cout << "There is already existing a compatible_isoLayerSet PolygenMesh, it will be reconstructed!" << std::endl;
-    }
 
-    QMeshPatch* platform = this->_detectPolygenMesh(CNC_PRT, "platform");
-    if (platform == NULL) { std::cerr << "No platform is detected!" << std::endl; return; }
-
-    PolygenMesh* supportModelSet = _detectPolygenMesh(SUPPORT_RAY);
-    if (supportModelSet == NULL) {
-        supportModelSet = _buildPolygenMesh(SUPPORT_RAY, "Support_Ray");
-    }
-    else {
-        supportModelSet->ClearAll();
-        std::cout << "There is already existing a supportModel PolygenMesh, it has been reconstructed!" << std::endl;
-    }
-
-    supportGene->update_inputMesh_4treeSkeleton_Generation(model, compatible_isoLayerSet, platform, supportModelSet);
-
-    ui->spinBox_ShowLayerIndex->setMinimum((int)0);
-    ui->radioButton_compatibleLayer->setEnabled(true);
-    //ui->pushButton_treeSkeletonGeneration->setEnabled(true);
-    //ui->pushButton_remarkOverhangFace->setEnabled(true);
-    ui->radioButton_compatibleLayer->setChecked(false);
-    ui->spinBox_ShowLayerIndex->setMaximum(compatible_isoLayerSet->GetMeshList().GetCount() - 1);
-
-    std::cout << "\nFinish Overhang face mark." << std::endl;
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::reMark_OverhangFace() {
-
-    PolygenMesh* polygenMesh = (PolygenMesh*)polygenMeshList.GetHead();
-    if (polygenMesh == NULL || polygenMesh->meshType != TET_MODEL) {
-        std::printf(" -- system contains no tet model, return! \n");
-        return;
-    }
-    QMeshPatch* patch = (QMeshPatch*)polygenMesh->GetMeshList().GetHead();
-
-    for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
-        QMeshNode* Node = (QMeshNode*)patch->GetNodeList().GetNext(Pos);
-        if(Node->inner || Node->isHandle) Node->need_Support = false;
-    }
-
-    for (GLKPOSITION pos = patch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(pos);
-
-        if (face->inner) continue;
-
-        for (int i = 0; i < 3; i++) {
-            if (face->GetNodeRecordPtr(i)->need_Support == false) {
-                face->needSupport = false;
-                break;
-            }
-        }
-    }
-
-    for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
-        QMeshNode* Node = (QMeshNode*)patch->GetNodeList().GetNext(Pos);
-
-        Node->isHandle = false;
-    }
-    for (GLKPOSITION pos = patch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-        QMeshFace* face = (QMeshFace*)patch->GetFaceList().GetNext(pos);
-
-        face->isHandleDraw = false;
-    }
-    updateTree();
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-    printf("Finish modifying the selected vector of tetrahedron.\n");
-}
-
-void MainWindow::build_Support_Tree_Skeleton() {
-
-    supportGene->build_support_tree();
-    //ui->pushButton_slimmedSupportGeneration->setEnabled(true);
-
-    std::cout << "\nFinish tree skeleton generation." << std::endl;
-    updateTree();
-    pGLK->refresh(true);
-    //pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::generate_slim_supportLayer() {
-
-    supportGene->compute_Support_tree_Field();
-    std::cout << "Finish the implicit field calculation." << std::endl;
-    supportGene->build_tight_supportLayers();
-    std::cout << "Finish the tight support layer generation." << std::endl;
-    delete supportGene;
-
-    this->output_IsoLayer_set();
-
-    PolygenMesh* compatible_isoLayerSet = this->_detectPolygenMesh(CURVED_LAYER);
-    ui->spinBox_ShowLayerIndex->setMaximum(compatible_isoLayerSet->GetMeshList().GetCount() - 1);
-    std::cout << "\nFinish slim support layer generation." << std::endl;
-    pGLK->refresh(true);
-    //pGLK->Zoom_All_in_View();
-}
-
-void MainWindow::toolPath_Generation() {
-
-    PolygenMesh* compatible_isoLayerSet = this->_detectPolygenMesh(CURVED_LAYER);
-    if (compatible_isoLayerSet == NULL) {
-        compatible_isoLayerSet = _buildPolygenMesh(CURVED_LAYER, "compatible_isoLayers");
-    }
-    else {
-        compatible_isoLayerSet->ClearAll();
-        //polygenMeshList.Remove(supportModelSet);
-        std::cout << "There is already existing a compatible_isoLayers PolygenMesh, it has been reconstructed!" << std::endl;
-    }
-
-    PolygenMesh* toolpathSet = this->_buildPolygenMesh(TOOL_PATH, "toolPath");
-    toolpathGeneration* ToolPathComp_layer = new toolpathGeneration(compatible_isoLayerSet, toolpathSet,
-        ui->doubleSpinBox_toolPathWidth->value(), ui->doubleSpinBox_toolPathDistance->value());
-
-    ToolPathComp_layer->generate_all_toolPath();
-    //ToolPathComp_layer->output_toolpath(toolpathSet, ui->checkBox_outputToolpath->isChecked());
-    delete ToolPathComp_layer;
-
-    ui->radioButton_compatibleLayer->setEnabled(true);
-    ui->spinBox_ShowLayerIndex->setMaximum(compatible_isoLayerSet->GetMeshList().GetCount() - 1);
-    pGLK->refresh(true);
-    pGLK->Zoom_All_in_View();
-    std::cout << "Finish generating toolpath in the materialSpace.\n" << std::endl;
-}
 
 void MainWindow::toolPath_hybrid_Generation() {
 
@@ -3017,7 +1884,6 @@ void MainWindow::toolPath_hybrid_Generation() {
     }
     else {
         compatible_isoLayerSet->ClearAll();
-        //polygenMeshList.Remove(supportModelSet);
         std::cout << "There is already existing a compatible_isoLayers PolygenMesh, it has been reconstructed!" << std::endl;
     }
 
@@ -3029,7 +1895,6 @@ void MainWindow::toolPath_hybrid_Generation() {
     ToolPathComp_layer->smoothingIsoSurface();
 
     ToolPathComp_layer->generate_all_hybrid_toolPath();
-    //ToolPathComp_layer->output_toolpath(toolpathSet, ui->checkBox_outputToolpath->isChecked());
     delete ToolPathComp_layer;
 
     ui->radioButton_compatibleLayer->setEnabled(true);
@@ -3104,7 +1969,6 @@ void MainWindow::readGcodeSourceData() {
     ui->spinBox_GcodeGeneFromIndex->setMaximum(layerNum - 1);
     ui->spinBox_GcodeGeneToIndex->setMaximum(layerNum - 1);
     ui->spinBox_GcodeGeneToIndex->setValue(layerNum - 1);
-    //ui->pushButton_output_userWaypoints->setEnabled(true);
 
     updateTree();
     pGLK->refresh(true);
@@ -3236,26 +2100,10 @@ void MainWindow::runSingularityOpt() {
         GcodeGene->singularityOpt_newConfig();
     }
     GcodeGene->testXYZBCE(true);
-    //ui->pushButton_output2Robot->setEnabled(true);
     pGLK->refresh(true);
     pGLK->Zoom_All_in_View();
 }
 
-void MainWindow::output_preProcess_waypoints_4_Robot() {
-
-    PolygenMesh* toolpathSet = this->_detectPolygenMesh(TOOL_PATH);
-    if (toolpathSet == NULL) {
-        std::cout << "there is no waypoints info, please check." << std::endl;
-        return;
-    }
-
-    FileIO* IO_operator = new FileIO();
-    std::string robot_Wp_dir = "../DataSet/tempUse/waypoint_robot/";
-    IO_operator->output_robotWaypoints(toolpathSet, robot_Wp_dir);
-    delete IO_operator;
-
-    std::cout << "Finish outputing robot waypoints (Yup->Zup, initial smooth, E value, Jump flag). " << std::endl;
-}
 
 void MainWindow::runCollisionCheck() {
 
@@ -3310,7 +2158,6 @@ void MainWindow::runGcodeSimulation() {
 void MainWindow::doTimerGcodeMoving() {
 
     int simuLayerInd_1st = ui->spinBox_GcodeGeneFromIndex->value();
-    //int simuLayerInd_1st = 0;
     bool singleLayer = ui->checkBox_EachLayerSwitch->isChecked();
     ui->spinBox_ShowLayerIndex_2->setValue(simuLayerInd);
     double machine_X = Gcode_Table(gcodetimerItertime, 0);
@@ -3364,7 +2211,6 @@ void MainWindow::doTimerGcodeMoving() {
             QMeshNode* node = (QMeshNode*)WayPointsPatch->GetNodeList().GetNext(Pos);
 
             Eigen::Vector3d waypoints_Base_Position = node->m_printPos;
-            //node->GetCoord3D_last(waypoints_Base_Position[0], waypoints_Base_Position[1], waypoints_Base_Position[2]);
             Eigen::Vector3d waypoints_New_Position = _calPartGuesture(true, waypoints_Base_Position, 0.0, 0.0, 0.0, 0.0, machine_C);
             node->SetCoord3D(waypoints_New_Position[0], waypoints_New_Position[1], waypoints_New_Position[2]);
 
@@ -3512,14 +2358,7 @@ void MainWindow::cal_Dist_scanAndmodel() {
         std::cout << "There is already existing a scanningMeshSet PolygenMesh, please check!" << std::endl;
     }
 
-    //std::vector<std::string> fileCell = { "armadillo_original.obj","armardillo_planar(transformed).obj" };
-    //std::vector<std::string> fileCell = { "armadillo_original.obj","armadillo_curved(transformed).obj" }; 
     std::vector<std::string> fileCell = { "bunny_original.obj","bunny_curved(transformed).obj" };
-    //std::vector<std::string> fileCell = { "bunny_original.obj","bunny_planar(transformed).obj" };
-    //std::vector<std::string> fileCell = { "teapot_original.obj","teapot_planar(transformed).obj" };
-    //std::vector<std::string> fileCell = { "teapot_original.obj","teapot_curved(transformed).obj" };
-    //std::vector<std::string> fileCell = { "ankle_original.obj","ankle_plannar(transformed).obj" };
-    //std::vector<std::string> fileCell = { "ankle_original.obj","ankle_curved(transformed).obj" };
 
     for (int i = 0; i < fileCell.size(); i++) {
 
@@ -3570,10 +2409,6 @@ void MainWindow::cal_Dist_scanAndmodel() {
 
         double xx, yy, zz;
         Node->GetCoord3D(xx, yy, zz);
-        //Node->SetCoord3D(xx, yy, zz-5.0);
-        //if ((yy < 18.0 && yy >0.0) || (yy < 63.0 && yy >39.0) || (yy < 96.0 && yy >85.0))
-        //if (yy >59.0)
-        //    Node->m_icpDist *= 2.0;
     }
 
     //get avg/max error

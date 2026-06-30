@@ -28,14 +28,12 @@ public:
 	void calDHW();
 	void singularityOpt();
 	void singularityOpt_newConfig();
-	void cal_XYZBCE_test();
 	void detectCollision_2();
 	void graph_Search_Shortest_Path();
 	void graph_Search_Shortest_Path_newConfig();
 	void testXYZBCE(bool testXYZBC_E_switch);
 	void feedrateOpt();
 	void writeGcode(std::string GcodeDir);
-	void writeGcode_continousPrint(std::string GcodeDir);
 	void readGcodeFile(
 		Eigen::MatrixXf& Gcode_Table, std::string FileName);
 	void readGcodeFile_newConfig(

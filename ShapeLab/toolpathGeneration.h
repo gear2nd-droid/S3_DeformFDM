@@ -16,14 +16,11 @@ public:
 	~toolpathGeneration();
 
 	void smoothingIsoSurface();
-	void generate_all_toolPath();
 	void generate_all_hybrid_toolPath();
-	void output_toolpath(PolygenMesh* toolPath, bool onORoff);
 
 private:
 	void _input_remeshed_init_slimSupport_layers(PolygenMesh* m_isoLayerSet);
 
-	QMeshPatch* generate_each_bundaryToolPath(QMeshPatch* surfaceMesh);
 	void resampleToolpath(QMeshPatch* patch);
 	void calToolPath_length(QMeshPatch* patch);
 	int autoComputeTPathNum(QMeshPatch* surfaceMesh, bool boundaryORzigzag);
@@ -42,8 +39,6 @@ private:
 	QMeshNode* link_OneLine_isoNode(QMeshPatch* singlePath, QMeshNode* sNode, QMeshNode* eNode);
 	QMeshNode* findNextNearest_sidePoint(QMeshNode* link_sNode, QMeshPatch* singlePath);
 
-	QMeshPatch* _getToolpath_with_CompatibleLayer_ind(
-		int compatibleLayer_ind, PolygenMesh* toolPath, bool find_Support);
 	int toolpathGeneration::_getSplitNumber_with_CompatibleLayer_ind(
 		int compatibleLayer_ind, PolygenMesh* toolPath, bool isSupport);
 	int _remove_allFile_in_Dir(std::string dirPath);
@@ -51,10 +46,6 @@ private:
 	void _getFileName_Set(std::string dirctory,
 		std::vector<std::string>& fileNameCell);
 
-	void _importStressField4toolpathGeneration();
-	Eigen::MatrixXd _read_stressField();
-	void _findStressVector(QMeshFace* face, Eigen::MatrixXd& stressFieldSet);
-	void _getFaceNeighbor(QMeshFace* face);
 
 	//hybrid toolpath
 	QMeshPatch* generate_each_hybrid_bundaryToolPath(QMeshPatch* surfaceMesh);

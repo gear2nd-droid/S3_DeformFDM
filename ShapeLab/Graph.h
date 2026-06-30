@@ -1,7 +1,6 @@
 #pragma once
 // Program to find Dijkstra's shortest path using
 // priority_queue in STL
-// #include<bits/stdc++.h>
 #include <list>
 #include <queue>
 #include <iostream>

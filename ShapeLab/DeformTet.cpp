@@ -29,7 +29,6 @@ void DeformTet::initial(PolygenMesh* polygenMesh_TetModel,
 	this->_compTetMeshVolumeMatrix(tetPatch);
 	this->_calculate_edgeLength(tetPatch);
 	if(caseType == 1 
-		//|| caseType == 2 // fix the bottom at SR case if need, please open it
 		|| caseType == 3 // fix the bottom at SR case
 		|| caseType == 4 
 		|| caseType == 6
@@ -173,7 +172,6 @@ void DeformTet::_record_initial_normal3D() {
 			Face->GetNormal(nx_last, ny_last, nz_last);
 			Face->normal_last << nx_last, ny_last, nz_last;
 
-			//std::cout << "------------------->>>>>>>------------------ " << Face->normal_last.transpose() << std::endl;
 		}
 	}
 }
@@ -225,8 +223,6 @@ void DeformTet::_compTetMeshVolumeMatrix(QMeshPatch* patch) {
 	}
 }
 
-//neighb_type == true; // use node to detect neighbor
-//neighb_type == false;// use face to detect neighbor
 void DeformTet::_detect_each_neighbor_Tet(std::vector< QMeshTetra* >& TetraSet, QMeshTetra* Tetra, bool neighb_type) {
 
 	//using node to find neighbor tetrahedral 
@@ -333,7 +329,6 @@ void DeformTet::_detectBottomTet(double threshold) {
 		double pp[3] = { 0 }; node->GetCoord3D(pp[0], pp[1], pp[2]);
 		if (pp[1] < minHight + threshold) {
 			node->isBottomNode = true;
-			//if (pp[2] > 0.0 && pp[0]>15.0) node->isBottomNode = true;
 		}
 	}
 	// mark bottom tet element
@@ -398,7 +393,6 @@ void DeformTet::_input_VoxelOrder() {
 		i_temp++;
 	}
 	fclose(fp);
-	//std::cout << voxelSet << std::endl;
 
 	//build a tetmesh_NodeSet_4SpeedUp
 	i_temp = 0;
@@ -433,7 +427,6 @@ void DeformTet::_input_VoxelOrder() {
 					guideField[j] = voxelSet.row(k)[3];
 				}
 			}
-			//std::cout << "nodeIndex: " << j << " guideField: " << guideField[j] << std::endl;
 		}
 	}
 
@@ -461,7 +454,6 @@ void DeformTet::_input_VoxelOrder() {
 			}
 		}
 
-		//Tetra->scalarFieldGradient = gradient.normalized();
 		// modify it to release the constraits of layer height
 		Tetra->vectorField_4voxelOrder = gradient; 
 	}
@@ -491,7 +483,6 @@ void DeformTet::_input_VoxelOrder() {
 
 			for (int i = 0; i < 3; i++) averageField(i) /= neighborCount;
 
-			//Tetra->vectorField = averageField.normalized(); // simple show
 			// remove the normalize to release the constraits of layer height
 			Tetra->vectorField_4voxelOrder = averageField.normalized(); //=====================================================//
 		}
@@ -539,7 +530,6 @@ void DeformTet::_input_HeatField() {
 		i_temp++;
 	}
 	fclose(fp);
-	// std::cout << voxelSet << std::endl;
 
 	// record the growingField_4voxelOrder(without normalized) for each node
 	i_temp = 0;
@@ -564,7 +554,6 @@ void DeformTet::_input_HeatField() {
 			}
 		}
 
-		//Tetra->scalarFieldGradient = gradient.normalized();
 		// modify it to release the constraits of layer height
 		Tetra->vectorField_4voxelOrder = gradient;
 	}
@@ -594,9 +583,7 @@ void DeformTet::_input_HeatField() {
 
 			for (int i = 0; i < 3; i++) averageField(i) /= neighborCount;
 
-			//Tetra->vectorField = averageField.normalized();
 			// remove the normalize to release the constraits of layer height
-			//Tetra->vectorField_4voxelOrder = averageField.normalized(); //=====================================================//
 		}
 	}
 
@@ -630,7 +617,6 @@ void DeformTet::_cal_heatMethod(){
 			}
 		}
 
-		//Tetra->scalarFieldGradient = gradient.normalized();
 		// modify it to release the constraits of layer height
 		Tetra->vectorField_4voxelOrder = gradient;
 	}
@@ -662,7 +648,6 @@ void DeformTet::_cal_heatMethod(){
 
 			Tetra->vectorField = averageField.normalized(); // simple show
 			// remove the normalize to release the constraits of layer height
-			//Tetra->vectorField_4voxelOrder = averageField.normalized(); //=====================================================//
 		}
 	}
 
@@ -711,7 +696,6 @@ void DeformTet::_cal_testScalarField() {
 			}
 		}
 
-		//Tetra->scalarFieldGradient = gradient.normalized();
 		// modify it to release the constraits of layer height
 		Tetra->vectorField_4voxelOrder = gradient;
 	}
@@ -719,1155 +703,8 @@ void DeformTet::_cal_testScalarField() {
 	std::printf("\n give selected sorce and sink and do laplacian smooth as initial guess.\n");
 }
 
-void DeformTet::runASAP_SupportLess(bool initialGuess) {
 
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
 
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "Finish initializing ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initial frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish computing local frame and its inverse!\n\n");
-
-	this->_detectOverhangFace();
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		//if (loop % 5 == 0)	this->_detectOverhangFace();
-
-		//Calculate the fabrication energy of SupportLess case ()
-		this->_calFabricationEnergy_SupportLess();
-
-#pragma omp parallel
-		{
-#pragma omp for 
-			// local rotation and scaling operation (frame_Local_new)
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-				int fdx = Tetra->GetIndexNo();
-				double center[3] = { 0.0 };
-				Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-				//This tP is each current frame in each tet.
-				Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-				QMeshNode* nodes[4];
-				for (int i = 0; i < 4; i++) {
-					nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-					nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-				}
-				for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-				Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-				T = frame_Local_initial_inverse[fdx] * tP;
-				T_transpose = T.transpose();
-
-				///// R1 //// Eigen SVD decomposition /////
-				Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-				Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-				R = U * V.transpose();
-				Tetra->R_estimate = R;
-				frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-
-				///// R2.1 //// Fabrication requirement (voxel guess) /////
-				if ((loop == 0) && (initialGuess)) {
-
-					Eigen::Vector3d voxelOrder_Dir = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-
-					Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();		
-
-					//rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(voxelOrder_Dir, printDir);
-
-					/// <summary>
-					/// release the initial rotation constraints
-					/// </summary>
-					/// <param name="rotation angle 45deg"></param>	
-					double threshold_angle = 30.0; //30 is for heat method case
-					Eigen::Vector3d voxelOrder_Dir_normalized = voxelOrder_Dir.normalized();
-					double rad_angle = acos(printDir.dot(voxelOrder_Dir_normalized));
-					if (ROTATE_TO_DEGREE(rad_angle) > threshold_angle) {
-						Eigen::Vector3d r_axis = this->printDir.cross(voxelOrder_Dir_normalized);
-						r_axis.normalize();
-						Eigen::AngleAxis<double> sptFree_rotation = Eigen::AngleAxis<double>(threshold_angle * PI / 180.0, r_axis);
-						Eigen::Vector3d targetDir = sptFree_rotation.matrix() * this->printDir;
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(voxelOrder_Dir, targetDir);
-					}
-					/// end
-
-					Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-					frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-				}
-
-				///// R2.2 //// Fabrication requirement (support less) /////
-				if (Tetra->isOverhangTet) {
-
-					if ((loop == 0) && initialGuess) continue;
-
-					QMeshFace* eachFace = NULL;		int overhangFace_Num = 0;
-					Eigen::Vector3d whole_overhang_face_normal = Eigen::Vector3d::Zero();
-					for (int i = 0; i < 4; i++) {
-						eachFace = Tetra->GetFaceRecordPtr(i + 1);
-						if (eachFace->isOverhangFace) {
-
-							Eigen::Vector3d normal;
-							eachFace->CalPlaneEquation();
-							eachFace->GetNormal(normal(0), normal(1), normal(2));
-							normal = -normal;
-							normal.normalize();
-							whole_overhang_face_normal += normal;
-							overhangFace_Num++;
-						}
-					}
-					if (overhangFace_Num == 0) std::cout << "ERROR: none of overhang face is detected!" << std::endl;
-					whole_overhang_face_normal.normalize();
-
-					Eigen::Vector3d r_axis = this->printDir.cross(whole_overhang_face_normal); 
-					// CAUSION:!!!!!!!
-					// cross product range is [0,180] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-					// so
-					// angle <1,normal> (<) angle <2,nomal>
-					r_axis.normalize();// OMG!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-					Eigen::AngleAxis<double> sptFree_rotation
-						= Eigen::AngleAxis<double>((this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-					Eigen::Vector3d sptFree_normal = sptFree_rotation.matrix() * this->printDir;
-
-					Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-					rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(whole_overhang_face_normal, sptFree_normal);
-
-					Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-					frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-				}
-			}
-		}
-		std::printf("Finish new local frame calculation.\n");
-
-		bool is_Smooth = true;
-		if (is_Smooth) {
-			bool concavity_smooth = false;
-			if (concavity_smooth) {
-				if (loop == 0)
-					this->_globalQuaternionSmooth2();
-				else 
-					this->_globalQuaternionSmooth3();
-			}
-			else {
-				this->_globalQuaternionSmooth2();
-				//this->_globalQuaternionSmooth1();
-			}
-
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-				frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-			}
-			std::printf("Finish quaternion smooth calculation.\n");
-		}
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet )
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet)
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		this->_cal_virtual_Vfield();
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	// detact and draw overhang face
-	this->m_supportFreeAngle = 45.0;
-	this->_detectOverhangFace();
-	tetPatch->drawOverhangSurface = true;
-}
-
-//less change for initial guess
-void DeformTet::runASAP_SupportLess_test(bool initialGuess) {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "Finish initializing ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initial frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish computing local frame and its inverse!\n\n");
-
-	//this->_detectOverhangFace();
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		//if (loop % 5 == 0)	this->_detectOverhangFace();
-		this->_detectOverhangFace();
-
-		//Calculate the fabrication energy of SupportLess case ()
-		this->_calFabricationEnergy_SupportLess();
-
-		for (int innerLoop = 0; innerLoop < 1; innerLoop++) {
-
-#pragma omp parallel
-			{
-#pragma omp for 
-				// local rotation and scaling operation (frame_Local_new)
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-					int fdx = Tetra->GetIndexNo();
-					if (innerLoop == 0) {
-						double center[3] = { 0.0 };
-						Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-						//This tP is each current frame in each tet.
-						Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-						QMeshNode* nodes[4];
-						for (int i = 0; i < 4; i++) {
-							nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-							nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-						}
-						for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-						Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-						T = frame_Local_initial_inverse[fdx] * tP;
-						T_transpose = T.transpose();
-
-						///// R1 //// Eigen SVD decomposition /////
-						Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-						Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-						R = U * V.transpose();
-						Tetra->R_estimate = R;
-						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-					}
-
-					///// R2.1 //// Fabrication requirement (voxel guess) /////
-					if ((loop == 0) && (initialGuess)) {
-
-						Eigen::Vector3d voxelOrder_Dir = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-
-						Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-
-						//rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(voxelOrder_Dir, printDir);
-
-						/// <summary>
-						/// release the initial rotation constraints
-						/// </summary>
-						/// <param name="rotation angle 45deg"></param>	
-						double threshold_angle = 30.0; //30 is for heat method case
-						Eigen::Vector3d voxelOrder_Dir_normalized = voxelOrder_Dir.normalized();
-						double rad_angle = acos(printDir.dot(voxelOrder_Dir_normalized));
-						if (ROTATE_TO_DEGREE(rad_angle) > threshold_angle) {
-							Eigen::Vector3d r_axis = this->printDir.cross(voxelOrder_Dir_normalized);
-							r_axis.normalize();
-							Eigen::AngleAxis<double> sptFree_rotation = Eigen::AngleAxis<double>(threshold_angle * PI / 180.0, r_axis);
-							Eigen::Vector3d targetDir = sptFree_rotation.matrix() * this->printDir;
-							rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(voxelOrder_Dir, targetDir);
-						}
-						/// end
-
-						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-					}
-
-					///// R2.2 //// Fabrication requirement (support less) /////
-					if (Tetra->isOverhangTet) {
-
-						if ((loop == 0) && initialGuess) continue;
-
-						QMeshFace* eachFace = NULL;		int overhangFace_Num = 0;
-						Eigen::Vector3d whole_overhang_face_normal = Eigen::Vector3d::Zero();
-						for (int i = 0; i < 4; i++) {
-							eachFace = Tetra->GetFaceRecordPtr(i + 1);
-							if (eachFace->isOverhangFace) {
-
-								Eigen::Vector3d normal;
-								eachFace->CalPlaneEquation();
-								eachFace->GetNormal(normal(0), normal(1), normal(2));
-								normal = -normal;
-								normal.normalize();
-								whole_overhang_face_normal += normal;
-								overhangFace_Num++;
-							}
-						}
-						if (overhangFace_Num == 0) std::cout << "ERROR: none of overhang face is detected!" << std::endl;
-						whole_overhang_face_normal.normalize();
-
-						Eigen::Vector3d r_axis = this->printDir.cross(whole_overhang_face_normal);
-						// CAUSION:!!!!!!!
-						// cross product range is [0,180] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-						// so
-						// angle <1,normal> (<) angle <2,nomal>
-						r_axis.normalize();// OMG!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-						Eigen::AngleAxis<double> sptFree_rotation
-							= Eigen::AngleAxis<double>((this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-						Eigen::Vector3d sptFree_normal = sptFree_rotation.matrix() * this->printDir;
-
-						Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(whole_overhang_face_normal, sptFree_normal);
-
-						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-					}
-				}
-			}
-			std::printf("Finish new local frame calculation.\n");
-
-			bool is_Smooth = true;
-			if (is_Smooth) {
-				bool concavity_smooth = false;
-				if (concavity_smooth) {
-					if (loop == 0)
-						this->_globalQuaternionSmooth2();
-					else
-						this->_globalQuaternionSmooth3();
-				}
-				else {
-					//this->_globalQuaternionSmooth2(); // all
-					this->_globalQuaternionSmooth1(); //only critical
-				}
-
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-					frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-				}
-				std::printf("Finish quaternion smooth calculation.\n");
-			}
-		}
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet)
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet)
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		this->_cal_virtual_Vfield();
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	// detact and draw overhang face
-	this->m_supportFreeAngle = 45.0;
-	this->_detectOverhangFace();
-	tetPatch->drawOverhangSurface = true;
-}
-
-//heat method only for rotation direction decision
-void DeformTet::runASAP_SupportLess_test2(bool initialGuess) {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "Finish initializing ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initial frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish computing local frame and its inverse!\n\n");
-
-	//this->_detectOverhangFace();
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		//if (loop % 5 == 0)	this->_detectOverhangFace();
-		this->_detectOverhangFace();
-
-		//Calculate the fabrication energy of SupportLess case ()
-		this->_calFabricationEnergy_SupportLess();
-
-		for (int innerLoop = 0; innerLoop < m_innerLoopTime; innerLoop++) {
-
-#pragma omp parallel
-			{
-#pragma omp for 
-				// local rotation and scaling operation (frame_Local_new)
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-					int fdx = Tetra->GetIndexNo();
-					if (innerLoop == 0) {
-						double center[3] = { 0.0 };
-						Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-						//This tP is each current frame in each tet.
-						Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-						QMeshNode* nodes[4];
-						for (int i = 0; i < 4; i++) {
-							nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-							nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-						}
-						for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-						Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-						T = frame_Local_initial_inverse[fdx] * tP;
-						T_transpose = T.transpose();
-
-						///// R1 //// Eigen SVD decomposition /////
-						Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-						Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-						R = U * V.transpose();
-						Tetra->R_estimate = R;
-						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-					}
-
-					///// R2 //// Fabrication requirement (support less) /////
-					if (Tetra->isOverhangTet) {
-
-						// get current face normal
-						QMeshFace* eachFace = NULL;		int overhangFace_Num = 0;
-						Eigen::Vector3d whole_overhang_face_normal = Eigen::Vector3d::Zero();
-						for (int i = 0; i < 4; i++) {
-							eachFace = Tetra->GetFaceRecordPtr(i + 1);
-							if (eachFace->isOverhangFace) {
-
-								Eigen::Vector3d normal;
-								//eachFace->CalPlaneEquation();
-								//eachFace->GetNormal(normal(0), normal(1), normal(2));
-								normal = eachFace->normal_last; // initial face normal
-								normal = -normal;
-								normal.normalize();
-								whole_overhang_face_normal += normal;
-								overhangFace_Num++;
-							}
-						}
-						if (overhangFace_Num == 0) std::cout << "ERROR: none of overhang face is detected!" << std::endl;
-						whole_overhang_face_normal.normalize();
-
-						// virtual face normal after applying R_estimate
-						Eigen::Vector3d face_Normal_Dir = Tetra->R_estimate * whole_overhang_face_normal;
-						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-						
-						// CAUSION:!!!!!!!
-						// cross product range is [0,180] !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-						// so
-						// angle <1,normal> (<) angle <2,nomal>
-						Eigen::Vector3d r_axis = this->printDir.cross(Tetra->vectorField_4voxelOrder_now.normalized());
-						r_axis.normalize();// OMG!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-						Eigen::AngleAxis<double> sptFree_rotation_1
-							= Eigen::AngleAxis<double>((this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-						Eigen::Vector3d sptFree_normal_1 = sptFree_rotation_1.matrix() * this->printDir;
-						Eigen::AngleAxis<double> sptFree_rotation_2
-							= Eigen::AngleAxis<double>(-1.0 * (this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-						Eigen::Vector3d sptFree_normal_2 = sptFree_rotation_2.matrix() * this->printDir;
-
-						Eigen::Vector3d sptFree_normal = Eigen::Vector3d::Zero();
-						double angel_n_nCandidate1 = acos(sptFree_normal_1.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
-						double angel_n_nCandidate2 = acos(sptFree_normal_2.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
-
-						if (angel_n_nCandidate1 < angel_n_nCandidate2) {sptFree_normal = sptFree_normal_1;}
-						else {sptFree_normal = sptFree_normal_2;}
-						sptFree_normal = sptFree_normal_1;
-
-						Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(face_Normal_Dir, sptFree_normal);
-
-						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-
-						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-					}
-				}
-			}
-			std::printf("Finish new local frame calculation.\n");
-
-			bool is_Smooth = true;
-			if (is_Smooth) {
-				bool concavity_smooth = true;
-				if (concavity_smooth) {
-					if (loop == 0)
-						this->_globalQuaternionSmooth2();
-					else
-						this->_globalQuaternionSmooth3();
-				}
-				else {
-					//this->_globalQuaternionSmooth2(); // all
-					this->_globalQuaternionSmooth1(); //only critical
-				}
-
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-					frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-				}
-				std::printf("Finish quaternion smooth calculation.\n");
-			}
-
-			this->_get_energy_innerLoop_supportLess();
-		}
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet)
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isOverhangTet)
-				weight = m_criticalTet_weight_SL;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		this->_cal_virtual_Vfield();
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	// detact and draw overhang face
-	this->m_supportFreeAngle = 45.0;
-	this->_detectOverhangFace();
-	tetPatch->drawOverhangSurface = true;
-}
 
 void DeformTet::runASAP_SupportLess_test3() {
 
@@ -1924,7 +761,6 @@ void DeformTet::runASAP_SupportLess_test3() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish computing local frame and its inverse!\n\n");
 
@@ -1976,7 +812,6 @@ void DeformTet::runASAP_SupportLess_test3() {
 						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
 					}
 
-					///// R2 //// Fabrication requirement (support less) /////
 					if (Tetra->isOverhangTet) {
 
 						// get current face normal
@@ -2165,7 +1000,6 @@ void DeformTet::runASAP_SupportLess_test3() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -2175,9 +1009,7 @@ void DeformTet::runASAP_SupportLess_test3() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		this->_cal_virtual_Vfield();
@@ -2309,7 +1141,6 @@ void DeformTet::_calFabricationEnergy_SupportLess() {
 	//Get the fabrication energy of supportLess
 	double critical_energy = 0.0;
 	double safeAngle = m_supportFreeAngle * PI / 180.0 + PI / 2.0;
-	//std::cout << "Safe Angle = " << ROTATE_TO_DEGREE(safeAngle) << std::endl;
 	for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
 		QMeshTetra* Tetra = tetraPatch_elementSet[i];
 
@@ -2335,7 +1166,6 @@ void DeformTet::_calFabricationEnergy_SupportLess() {
 
 			if (currentAngle > safeAngle) {
 				critical_energy += (currentAngle - safeAngle);
-				//std::cout << "Current Angle = " << ROTATE_TO_DEGREE(currentAngle) << std::endl;
 			}
 		}
 	}
@@ -2347,7 +1177,6 @@ void DeformTet::_get_energy_innerLoop_supportLess() {
 	//Get the fabrication energy of supportLess
 	double critical_energy = 0.0;
 	double safeAngle = m_supportFreeAngle * PI / 180.0 + PI / 2.0;
-	//std::cout << "Safe Angle = " << ROTATE_TO_DEGREE(safeAngle) << std::endl;
 	int overhangTet_NUM = 0;
 	for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
 		QMeshTetra* Tetra = tetraPatch_elementSet[i];
@@ -2377,209 +1206,13 @@ void DeformTet::_get_energy_innerLoop_supportLess() {
 
 			if (currentAngle > safeAngle) {
 				critical_energy += (currentAngle - safeAngle);
-				//std::cout << "Current Angle = " << ROTATE_TO_DEGREE(currentAngle) << std::endl;
 			}
 		}
 	}
 	std::cout << "inner loop energy (SupportLess) (AVG) = " << (critical_energy / overhangTet_NUM) << std::endl;
 }
 
-void DeformTet::_globalQuaternionSmooth2() {
 
-	double keep_weight = 1.5; // this term will influence smooth quality
-	std::cout << "global Quaternion Smooth (keep all of the quaternion," 
-		<< " critical keeping weight = "<< keep_weight << ")" << std::endl;
-
-	int tet_Num = tetPatch->GetTetraNumber();
-
-	// Compute the Laplacian Rotation Smooth Matrix A
-	// Define matrix for global quaternion smooth
-	Eigen::SparseMatrix<double> matLap_A;	matLap_A.resize(2 * tet_Num, tet_Num);
-	Eigen::SparseMatrix<double> matLap_AT;	matLap_AT.resize(tet_Num, 2 * tet_Num);
-	Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> GlobalQuatSmooth_Solver;
-	Eigen::MatrixXd vector_Quat_x = Eigen::MatrixXd::Zero(tet_Num, 4);
-	Eigen::MatrixXd vector_matrix_b = Eigen::MatrixXd::Zero(2 * tet_Num, 4);
-	//give memory to sparse matrix, to accerate the insert speed
-	matLap_A.reserve(Eigen::VectorXi::Constant(2 * tet_Num, 1000));
-	//fill L matrix
-	// Part 1: (1 -1/k -1/k ... 0)*(q1 q2 q3 ... 0)T = (0 0 0 ... 0)T
-	// Part 2: (w1 0 0 ... 0)*(q1 q2 q3 ... 0)T = (w1* t1 w2* t2 ...)T
-	for (int m = 0; m < tet_Num; m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-		matLap_A.insert(m, m) = m_globalSmooth_weight;
-		for (int i = 0; i < Tetra->neighborCell.size(); i++) {
-			matLap_A.insert(m, Tetra->neighborCell[i]->GetIndexNo()) = -m_globalSmooth_weight / Tetra->neighborCell.size();
-		}
-
-		if (Tetra->isBottomTet || Tetra->isOverhangTet)
-			matLap_A.insert(m + tet_Num, m) = keep_weight;
-			//matLap_A.insert(m + tet_Num, m) = 1.0;
-		else
-			matLap_A.insert(m + tet_Num, m) = 1.0;
-
-	}// finish Lap matrix build
-	matLap_A.makeCompressed();
-	matLap_AT = matLap_A.transpose();
-	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
-	matLap_ATA = matLap_AT * matLap_A;
-	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
-
-	//record the quaternion after local process
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Eigen::Quaterniond quat(Tetra->R_estimate);
-		Tetra->R_quaternion = quat;
-	}
-	//fill D matrix
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		if (Tetra->isBottomTet || Tetra->isOverhangTet)
-			vector_matrix_b.row(m + tet_Num) << Tetra->R_quaternion.w() * keep_weight,Tetra->R_quaternion.vec().transpose()* keep_weight;
-		else
-			vector_matrix_b.row(m + tet_Num) << Tetra->R_quaternion.w(), Tetra->R_quaternion.vec().transpose();
-	}
-	std::cout << "Fill D matrix" << std::endl;
-	//solve equation
-	for (int n = 0; n < 4; n++) {
-		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
-		vector_Quat_x.col(n) = GlobalQuatSmooth_Solver.solve(Lap_ATb);
-	}
-	//update the rotation matrix generated from result quaternion
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
-		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
-		Tetra->R_quaternion.vec() = Qvector;
-		Tetra->R_estimate = Tetra->R_quaternion.normalized().toRotationMatrix();
-	}
-}
-
-// Add concavity smooth consideration
-void DeformTet::_globalQuaternionSmooth3() {
-
-	std::cout << "global Quaternion Smooth (keep all of the quaternion, change keeping weight" 
-		<< " and consider the concavity of rotation) " << std::endl;
-
-	double keep_weight = 4.0;
-
-	//step 1: calculate the concavity of the virtual vector field
-	this->_concavityDetection();
-
-	int tet_Num = tetPatch->GetTetraNumber();
-
-	// Compute the Laplacian Rotation Smooth Matrix A
-	// Define matrix for global quaternion smooth
-	Eigen::SparseMatrix<double> matLap_A;	matLap_A.resize(2 * tet_Num, tet_Num);
-	Eigen::SparseMatrix<double> matLap_AT;	matLap_AT.resize(tet_Num, 2 * tet_Num);
-	Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> GlobalQuatSmooth_Solver;
-	Eigen::MatrixXd vector_Quat_x = Eigen::MatrixXd::Zero(tet_Num, 4);
-	Eigen::MatrixXd vector_matrix_b = Eigen::MatrixXd::Zero(2 * tet_Num, 4);
-	//give memory to sparse matrix, to accerate the insert speed
-	matLap_A.reserve(Eigen::VectorXi::Constant(2 * tet_Num, 1000));
-	//fill L matrix
-	// Part 1: (sum -angle1 -angle2 ... 0)*(q1 q2 q3 ... 0)T = (0 0 0 ... 0)T
-	
-	for (int m = 0; m < tet_Num; m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		//double concaveAngle_sum = 0.0; 
-		//for (int s = 0; s < 4; s++) {
-		//	concaveAngle_sum += Tetra->GetFaceRecordPtr(s + 1)->concaveAngle;
-		//}
-		//double expand_ratio = 1.0; if (concaveAngle_sum > 0.0)expand_ratio = 100.0;
-		//double temp_smoothWeight = m_globalSmooth_weight * expand_ratio;
-		//matLap_A.insert(m, m) = temp_smoothWeight;
-		//for (int i = 0; i < Tetra->neighborCell.size(); i++) {
-		//	matLap_A.insert(m, Tetra->neighborCell[i]->GetIndexNo()) = -temp_smoothWeight / Tetra->neighborCell.size();
-		//}
-
-		double weight_sum = 0.0;
-		for (int s = 0; s < 4; s++) {
- 
-			QMeshFace* eachFace_1tet = Tetra->GetFaceRecordPtr(s + 1);
-			if (eachFace_1tet->GetLeftTetra() == NULL || eachFace_1tet->GetRightTetra() == NULL) continue;
-
-			QMeshTetra* neighbor_tet = eachFace_1tet->GetLeftTetra();
-			if (neighbor_tet == Tetra) neighbor_tet = eachFace_1tet->GetRightTetra();
-
-			// weighting calculation
-			// method 1:
-			// angle -> 0deg -> weight -> 1; angle -> 180deg -> weight -> 181;
-			double weight_each = weight_each = eachFace_1tet->concaveAngle + 1.0;
-
-			//method 2:
-			//double weight_each = 101.0 - 100.0 * cos(DEGREE_TO_ROTATE(eachFace_1tet->concaveAngle));
-
-			//method 3:
-			//double weight_each = pow(1.2, eachFace_1tet->concaveAngle);
-
-			//method 4:
-			//double weight_each = 1.0;
-			//if (eachFace_1tet->concaveAngle > 45.0) weight_each = 1.0e7;
-
-			//method 5:
-			//double weight_each = 1.0 + 1e2 * pow(eachFace_1tet->concaveAngle, 0.5);
-
-			//method ...
-			matLap_A.insert(m, neighbor_tet->GetIndexNo()) = -m_globalSmooth_weight * weight_each;
-			weight_sum += weight_each;
-		}
-		matLap_A.insert(m, m) = m_globalSmooth_weight * weight_sum;  
-
-		// Part 2: (w1 0 0 ... 0)*(q1 q2 q3 ... 0)T = (w1* t1 w2* t2 ...)T
-		// for all the quternion
-		if (Tetra->isBottomTet || Tetra->isOverhangTet)
-			matLap_A.insert(m + tet_Num, m) = keep_weight;
-		else
-			matLap_A.insert(m + tet_Num, m) = 1.0;
-
-	}// finish Lap matrix build
-	matLap_A.makeCompressed();
-	matLap_AT = matLap_A.transpose();
-	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
-	matLap_ATA = matLap_AT * matLap_A;
-	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
-
-	//record the quaternion after local process
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Eigen::Quaterniond quat(Tetra->R_estimate);
-		Tetra->R_quaternion = quat;
-	}
-	//fill D matrix
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		if (Tetra->isBottomTet || Tetra->isOverhangTet)
-			vector_matrix_b.row(m + tet_Num) << Tetra->R_quaternion.w() * keep_weight, Tetra->R_quaternion.vec().transpose()* keep_weight;
-		else
-			vector_matrix_b.row(m + tet_Num) << Tetra->R_quaternion.w(), Tetra->R_quaternion.vec().transpose();
-		//std::cout << vector_matrix_b.row(m + tet_Num) << std::endl;
-	}
-	std::cout << "Fill D matrix" << std::endl;
-	//solve equation
-	for (int n = 0; n < 4; n++) {
-		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
-		vector_Quat_x.col(n) = GlobalQuatSmooth_Solver.solve(Lap_ATb);
-		//std::cout << vector_Quat_x.col(n) << std::endl;
-	}
-
-	//update the rotation matrix generated from result quaternion
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
-		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
-		Tetra->R_quaternion.vec() = Qvector;
-		Tetra->R_estimate = Tetra->R_quaternion.normalized().toRotationMatrix();
-	}
-}
 
 void DeformTet::_cal_virtual_Vfield() {
 
@@ -2616,110 +1249,7 @@ void DeformTet::_cal_virtual_Vfield() {
 	}
 }
 
-void DeformTet::_concavityDetection() {
 
-	//_build_faceSet_4SpeedUp
-	std::vector<QMeshFace*> faceSet(tetPatch->GetFaceNumber());
-	int index = 0;
-	for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-		faceSet[index] = Face; index++;
-	}
-	// protect operation
-	if (tetPatch->GetFaceNumber() != index)
-		std::cout << "Error: please check the face num of tet mesh!" << std::endl;
-
-	// compute the 2face angle of each pair of tetEle
-#pragma omp parallel   
-	{
-#pragma omp for 
-
-		for (int i = 0; i < faceSet.size(); i++) {
-			QMeshFace* eachFace = faceSet[i];
-
-			if (eachFace->GetLeftTetra() == NULL || eachFace->GetRightTetra() == NULL) continue;
-
-			double angle_2face_1 = 0.0;
-			bool exist_concave_1 = this->_cal_2FaceAngle(
-				eachFace->GetLeftTetra(), eachFace, eachFace->GetRightTetra(), angle_2face_1);
-				
-			double angle_2face_2 = 0.0;
-			bool exist_concave_2 = this->_cal_2FaceAngle(
-				eachFace->GetRightTetra(), eachFace, eachFace->GetLeftTetra(), angle_2face_2);
-			
-			if (!exist_concave_1 && !exist_concave_2) {
-				eachFace->concaveAngle = 0.0;
-			}
-			else if (exist_concave_1 && !exist_concave_2) {
-				eachFace->concaveAngle = angle_2face_1;
-			}
-			else if (!exist_concave_1 && exist_concave_2) {
-				eachFace->concaveAngle = angle_2face_2;
-			}
-			else {
-				eachFace->concaveAngle = 0.5 * (angle_2face_1 + angle_2face_2);
-			}
-
-			if (eachFace->concaveAngle > 20.0) {
-				eachFace->is_concave = true;
-				//std::cout << "\n####### The concave angle of face " << eachFace->GetIndexNo()
-					//<< " is " << eachFace->concaveAngle << std::endl;
-			}
-			//std::cout << "\n####### The concave angle of face " << eachFace->GetIndexNo()
-					//<< " is " << eachFace->concaveAngle << std::endl;
-		}
-	}
-}
-
-bool DeformTet::_cal_2FaceAngle(QMeshTetra* hostTet, QMeshFace* eachFace,
-	QMeshTetra* followTet, double& angle_2face) {
-
-	Eigen::Vector3d Plane_V0 = Eigen::Vector3d::Zero();
-	hostTet->CalCenterPos(Plane_V0[0], Plane_V0[1], Plane_V0[2]);
-	std::vector<Eigen::Vector3d> intersect_Node_vector;
-
-	for (int j = 0; j < 3; j++) {
-		// each edge of face
-		QMeshEdge* eachEdge_face = eachFace->GetEdgeRecordPtr(j + 1);
-		Eigen::Vector3d Segment_P0 = Eigen::Vector3d::Zero();
-		eachEdge_face->GetStartPoint()->GetCoord3D(Segment_P0[0], Segment_P0[1], Segment_P0[2]);
-		Eigen::Vector3d Segment_P1 = Eigen::Vector3d::Zero();
-		eachEdge_face->GetEndPoint()->GetCoord3D(Segment_P1[0], Segment_P1[1], Segment_P1[2]);
-		Eigen::Vector3d intersect_P = Eigen::Vector3d::Zero();
-
-		//segment-plane intersection
-		int intersect_case = _intersect3D_SegmentPlane // please make sure vector field towards up
-		(Segment_P0, Segment_P1, Plane_V0, hostTet->vectorField, intersect_P);
-
-		if (intersect_case == 1) {
-			intersect_Node_vector.push_back(intersect_P);
-		}
-	}
-
-	// get common edge of 2-face_Angle
-	if (intersect_Node_vector.size() == 2) {
-		Eigen::Vector3d e = intersect_Node_vector[1] - intersect_Node_vector[0];
-
-		Eigen::Vector3d OE0 = intersect_Node_vector[0] - Plane_V0;
-		Eigen::Vector3d OE1 = intersect_Node_vector[1] - Plane_V0;
-		//decide the direction of common edge
-		if (OE0.cross(OE1).dot(hostTet->vectorField) < 0) {
-			e = -e;
-		}
-
-		//concave case
-		if (hostTet->vectorField.cross(followTet->vectorField).dot(e) < 0.0) {
-			//std::cout << "concave pair" << std::endl;
-			//get concave angle
-			double angle_2Face = acos(hostTet->vectorField.dot(followTet->vectorField));
-			//std::cout << "the angle_2Face is " << ROTATE_TO_DEGREE(angle_2Face) << std::endl;
-			angle_2face = ROTATE_TO_DEGREE(angle_2Face);
-			return true;
-		}
-	}
-	angle_2face = -1.0;
-	return false;
-}
 
 //===============================================================
 #define SMALL_NUM  0.00000001 // anything that avoids division overflow
@@ -2772,354 +1302,8 @@ bool DeformTet::preProcess_4StrengthReinforcement() {
 	return successful_Read;
 }
 
-bool DeformTet::preProcess_4StrengthReinforcement_stressLine() {
 
-	bool new_Read_Method = true;
-	bool successful_Read = false;
 
-	PrincipleStressField* stressFieldComp = new PrincipleStressField(tetPatch);
-	if (new_Read_Method) {
-
-		
-		successful_Read = stressFieldComp->PrincipalStressRead(tetModel_Name);
-		if (successful_Read) {
-			stressFieldComp->SelectTensileandCompressiveElements_stressLine();
-		}
-	}
-
-	else {
-		successful_Read = stressFieldComp->InputFEMResult_stressLine(tetModel_Name);
-		if (successful_Read) {
-			stressFieldComp->PrincipalStressAnalysis(false, true);
-			stressFieldComp->SelectTensileandCompressiveElements_stressLine();
-		}
-	}
-
-	delete stressFieldComp;
-
-	return successful_Read;
-}
-
-
-void DeformTet::runASAP_StrengthReinforcement() {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	int critical_tet_num = 0; 
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos != nullptr;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		if (Tet->isTensileorCompressSelect)	critical_tet_num++;
-	}
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All tet_Num %d , critical_tet_num %d.\n", tet_Num, critical_tet_num);
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "initial ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initla frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish compute local frame and its inverse!\n\n");
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		this->_calFabricationEnergy_StrengthReinforcement(frame_Local_initial_inverse);
-
-#pragma omp parallel
-		{
-#pragma omp for 
-			// local rotation and scaling operation (frame_Local_new)
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-				int fdx = Tetra->GetIndexNo();
-				double center[3] = { 0 };
-				Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-				//This tP is each current frame in each tet.
-				Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-				QMeshNode* nodes[4];
-				for (int i = 0; i < 4; i++) {
-					nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-					nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-				}
-				for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-				Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-				T = frame_Local_initial_inverse[fdx] * tP;
-				T_transpose = T.transpose();
-
-				///// R1 //// Eigen SVD decomposition /////
-				Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-				Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-				R = U * V.transpose();
-				Tetra->R_estimate = R;
-				frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-
-				///// R2 //// Fabrication requirement /////
-				if (Tetra->isTensileorCompressSelect) {
-					Eigen::Vector3d principal_Stress_Dir = Tetra->R_estimate * Tetra->tau_max;
-					//Eigen::Vector3d principal_Stress_Dir = Tetra->R_estimate * Tetra->tau_min;
-
-					Eigen::Vector3d projectDir; // assume the printing direction is (0,1,0)
-					projectDir << principal_Stress_Dir(0), 0.0, principal_Stress_Dir(2);
-					projectDir.normalized();
-
-					Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-
-					rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(principal_Stress_Dir, projectDir);
-
-					//if (principal_Stress_Dir(1) > 0.0)
-					//	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(principal_Stress_Dir, printDir);
-					//else
-					//	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(principal_Stress_Dir, -printDir);
-
-					Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-					frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-				}
-			}
-		}
-		std::printf("Finish new local frame calculation!\n");
-
-		this->_globalQuaternionSmooth1();
-		for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-		}
-		std::printf("Finish quaternion smooth calculation.\n");
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isTensileorCompressSelect)
-				weight = m_criticalTet_weight_SR;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isTensileorCompressSelect)
-				weight = m_criticalTet_weight_SR;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	std::printf("End calculation.\n");
-}
 
 void DeformTet::_calFabricationEnergy_StrengthReinforcement(
 	const std::vector<Eigen::MatrixXd>& frame_Local_initial_inverse) {
@@ -3180,95 +1364,9 @@ void DeformTet::_get_energy_innerLoop_strengthReinforcement() {
 		<< (critical_energy / criticalEle_num) * 180.0 / PI << std::endl;
 }
 
-void DeformTet::_globalQuaternionSmooth1() {
-
-	//TODO: change weight according to the rotation angle
-
-	//std::cout << "global Quaternion Smooth ( only the quaternion of critical tet) " << std::endl;
-
-	int tet_Num = tetPatch->GetTetraNumber();
-	int critical_tet_num = 0;
-
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos != nullptr;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-		if (Tet->isTensileorCompressSelect || Tet->containProtectSurface
-			|| Tet->isOverhangTet || Tet->isBottomTet)	
-			critical_tet_num++;
-	}
-
-	// Pre-compute the Laplacian Rotation Smooth Matrix A
-	// Define matrix for global quaternion smooth
-	Eigen::SparseMatrix<double> matLap_A;	matLap_A.resize(tet_Num + critical_tet_num, tet_Num);
-	Eigen::SparseMatrix<double> matLap_AT;	matLap_AT.resize(tet_Num, tet_Num + critical_tet_num);
-	Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> GlobalQuatSmooth_Solver;
-	Eigen::MatrixXd vector_Quat_x = Eigen::MatrixXd::Zero(tet_Num, 4);
-	Eigen::MatrixXd vector_matrix_b = Eigen::MatrixXd::Zero(tet_Num + critical_tet_num, 4);
-	//give memory to sparse matrix, to accerate the insert speed
-	matLap_A.reserve(Eigen::VectorXi::Constant(tet_Num + critical_tet_num, 1000));
-	//fill L matrix
-	// Part 1: (1 -1/k -1/k ... 0)*(q1 q2 q3 ... 0)T = (0 0 0 ... 0)T
-	// Part 2: (w1 0 0 ... 0)*(q1 q2 q3 ... 0)T = (w1* t1 w2* t2 ...)T
-	int keep_constraint_lineNum = 0;
-	for (int m = 0; m < tet_Num; m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-		matLap_A.insert(m, m) = m_globalSmooth_weight;
-		for (int i = 0; i < Tetra->neighborCell.size(); i++) {
-			matLap_A.insert(m, Tetra->neighborCell[i]->GetIndexNo()) = -m_globalSmooth_weight / Tetra->neighborCell.size();
-		}
-
-		if (Tetra->isTensileorCompressSelect || Tetra->containProtectSurface
-			|| Tetra->isOverhangTet || Tetra->isBottomTet) {
-			matLap_A.insert(keep_constraint_lineNum + tet_Num, m) = 1.0;
-			keep_constraint_lineNum++;
-		}
-	}// finish Lap matrix build
-	matLap_A.makeCompressed();
-	matLap_AT = matLap_A.transpose();
-	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
-	matLap_ATA = matLap_AT * matLap_A;
-	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
-
-	//record the quaternion after local process
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Eigen::Quaterniond quat(Tetra->R_estimate);
-		Tetra->R_quaternion = quat;
-	}
-	//fill D matrix
-	keep_constraint_lineNum = 0;
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		if (Tetra->isTensileorCompressSelect || Tetra->containProtectSurface
-			|| Tetra->isOverhangTet || Tetra->isBottomTet) {
-			vector_matrix_b.row(keep_constraint_lineNum + tet_Num) << Tetra->R_quaternion.w() * 1.0
-				, Tetra->R_quaternion.vec().transpose() * 1.0;
-			keep_constraint_lineNum++;
-		}
-	}
-	//std::cout << "Fill D matrix" << std::endl;
-	//solve equation
-	for (int n = 0; n < 4; n++) {
-		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
-		vector_Quat_x.col(n) = GlobalQuatSmooth_Solver.solve(Lap_ATb);
-	}
-	//update the rotation matrix generated from result quaternion
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		//if (Tetra->isOverhangTet == false) continue;
-		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
-		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
-		Tetra->R_quaternion.vec() = Qvector;
-		Tetra->R_estimate = Tetra->R_quaternion.normalized().toRotationMatrix();
-	}
-}
 
 void DeformTet::_globalQuaternionSmooth1_supportLess() {
 
-	//std::cout << "----------- " << m_globalSmooth_weight <<  " --------------" << std::endl;
 
 	int tet_Num = tetPatch->GetTetraNumber();
 	int critical_tet_num = 0;
@@ -3310,7 +1408,6 @@ void DeformTet::_globalQuaternionSmooth1_supportLess() {
 	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
 	matLap_ATA = matLap_AT * matLap_A;
 	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
 
 	//record the quaternion after local process
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
@@ -3331,7 +1428,6 @@ void DeformTet::_globalQuaternionSmooth1_supportLess() {
 			keep_constraint_lineNum++;
 		}
 	}
-	//std::cout << "Fill D matrix" << std::endl;
 	//solve equation
 	for (int n = 0; n < 4; n++) {
 		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
@@ -3341,7 +1437,6 @@ void DeformTet::_globalQuaternionSmooth1_supportLess() {
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
 		QMeshTetra* Tetra = tetraPatch_elementSet[m];
 
-		//if (Tetra->isOverhangTet == false) continue;
 		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
 		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
 		Tetra->R_quaternion.vec() = Qvector;
@@ -3354,7 +1449,6 @@ void DeformTet::_globalQuaternionSmooth1_surfaceQuality() {
 	double keepWeight = 1.0;
 	double keepWeight_4largerLayer = m_keep_SQ_cover;
 	double keepWeight_4verticalGrow = m_keep_SQ_vertical;
-	//std::cout << "----------- " << m_globalSmooth_weight << " --------------" << std::endl;
 
 	int tet_Num = tetPatch->GetTetraNumber();
 	int critical_tet_num = 0;
@@ -3405,7 +1499,6 @@ void DeformTet::_globalQuaternionSmooth1_surfaceQuality() {
 	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
 	matLap_ATA = matLap_AT * matLap_A;
 	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
 
 	//record the quaternion after local process
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
@@ -3435,7 +1528,6 @@ void DeformTet::_globalQuaternionSmooth1_surfaceQuality() {
 			keep_constraint_lineNum++;
 		}
 	}
-	//std::cout << "Fill D matrix" << std::endl;
 	//solve equation
 	for (int n = 0; n < 4; n++) {
 		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
@@ -3454,7 +1546,6 @@ void DeformTet::_globalQuaternionSmooth1_surfaceQuality() {
 
 void DeformTet::_globalQuaternionSmooth1_strengthReinforcement() {
 
-	//std::cout << "----------- " << m_globalSmooth_weight << " --------------" << std::endl;
 
 	int tet_Num = tetPatch->GetTetraNumber();
 	int critical_tet_num = 0;
@@ -3501,7 +1592,6 @@ void DeformTet::_globalQuaternionSmooth1_strengthReinforcement() {
 	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
 	matLap_ATA = matLap_AT * matLap_A;
 	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
 
 	//record the quaternion after local process
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
@@ -3522,7 +1612,6 @@ void DeformTet::_globalQuaternionSmooth1_strengthReinforcement() {
 			keep_constraint_lineNum++;
 		}
 	}
-	//std::cout << "Fill D matrix" << std::endl;
 	//solve equation
 	for (int n = 0; n < 4; n++) {
 		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
@@ -3532,7 +1621,6 @@ void DeformTet::_globalQuaternionSmooth1_strengthReinforcement() {
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
 		QMeshTetra* Tetra = tetraPatch_elementSet[m];
 
-		//if (Tetra->isOverhangTet == false) continue;
 		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
 		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
 		Tetra->R_quaternion.vec() = Qvector;
@@ -3544,9 +1632,6 @@ void DeformTet::_globalQuaternionSmooth1_strengthReinforcement() {
 void DeformTet::_globalQuaternionSmooth4() {
 
 	////TODO: change weight according to the surface Preservation Case
-	//double keepWeight = 1.0;
-	//double keepWeight_4largerLayer = 2.5;
-	//double keepWeight_4verticalGrow = 1.0;
 
 	std::cout << "global Quaternion Smooth ( only the quaternion of critical tet) + keep weighting change" << std::endl;
 
@@ -3593,7 +1678,6 @@ void DeformTet::_globalQuaternionSmooth4() {
 	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
 	matLap_ATA = matLap_AT * matLap_A;
 	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
 
 	//record the quaternion after local process
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
@@ -3617,7 +1701,6 @@ void DeformTet::_globalQuaternionSmooth4() {
 			keep_constraint_lineNum++;
 		}
 	}
-	//std::cout << "Fill D matrix" << std::endl;
 	//solve equation
 	for (int n = 0; n < 4; n++) {
 		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
@@ -3627,7 +1710,6 @@ void DeformTet::_globalQuaternionSmooth4() {
 	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
 		QMeshTetra* Tetra = tetraPatch_elementSet[m];
 
-		//if (Tetra->isOverhangTet == false) continue;
 		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
 		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
 		Tetra->R_quaternion.vec() = Qvector;
@@ -3652,105 +1734,6 @@ void DeformTet::_globalQuaternionSmooth4() {
 	std::cout << "the max L2 norm is: " << max_L2_norm << std::endl;
 }
 
-void DeformTet::_globalQuaternionSmooth4_withoutBottom() {
-
-	////TODO: change weight according to the surface Preservation Case
-	//double keepWeight = 1.0;
-	//double keepWeight_4largerLayer = 2.5;
-	//double keepWeight_4verticalGrow = 1.0;
-
-	std::cout << "global Quaternion Smooth ( only the quaternion of critical tet) + keep weighting change" << std::endl;
-
-	int tet_Num = tetPatch->GetTetraNumber();
-	int critical_tet_num = 0;
-
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos != nullptr;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-		if (Tet->isTensileorCompressSelect || Tet->containProtectSurface
-			|| Tet->isOverhangTet 
-			//|| Tet->isBottomTet
-			)
-			critical_tet_num++;
-	}
-
-	// Pre-compute the Laplacian Rotation Smooth Matrix A
-	// Define matrix for global quaternion smooth
-	Eigen::SparseMatrix<double> matLap_A;	matLap_A.resize(tet_Num + critical_tet_num, tet_Num);
-	Eigen::SparseMatrix<double> matLap_AT;	matLap_AT.resize(tet_Num, tet_Num + critical_tet_num);
-	Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> GlobalQuatSmooth_Solver;
-	Eigen::MatrixXd vector_Quat_x = Eigen::MatrixXd::Zero(tet_Num, 4);
-	Eigen::MatrixXd vector_matrix_b = Eigen::MatrixXd::Zero(tet_Num + critical_tet_num, 4);
-	//give memory to sparse matrix, to accerate the insert speed
-	matLap_A.reserve(Eigen::VectorXi::Constant(tet_Num + critical_tet_num, 1000));
-	//fill L matrix
-	// Part 1: (1 -1/k -1/k ... 0)*(q1 q2 q3 ... 0)T = (0 0 0 ... 0)T
-	// Part 2: (w1 0 0 ... 0)*(q1 q2 q3 ... 0)T = (w1* t1 w2* t2 ...)T
-	int keep_constraint_lineNum = 0;
-	for (int m = 0; m < tet_Num; m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-		matLap_A.insert(m, m) = m_globalSmooth_weight;
-		for (int i = 0; i < Tetra->neighborCell.size(); i++) {
-			matLap_A.insert(m, Tetra->neighborCell[i]->GetIndexNo()) = -m_globalSmooth_weight / Tetra->neighborCell.size();
-		}
-
-		if (Tetra->isTensileorCompressSelect || Tetra->containProtectSurface
-			|| Tetra->isOverhangTet 
-			//|| Tetra->isBottomTet
-			) {
-
-			double weight = this->_get_globalSmooth_keepWeight(Tetra);
-			matLap_A.insert(keep_constraint_lineNum + tet_Num, m) = weight;
-			keep_constraint_lineNum++;
-		}
-	}// finish Lap matrix build
-	matLap_A.makeCompressed();
-	matLap_AT = matLap_A.transpose();
-	Eigen::SparseMatrix<double> matLap_ATA(tet_Num, tet_Num);
-	matLap_ATA = matLap_AT * matLap_A;
-	GlobalQuatSmooth_Solver.compute(matLap_ATA);
-	//std::cout << "Fill Laplacian matrix and factorize it" << std::endl;
-
-	//record the quaternion after local process
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		Eigen::Quaterniond quat(Tetra->R_estimate);
-		Tetra->R_quaternion = quat;
-	}
-	//fill D matrix
-	keep_constraint_lineNum = 0;
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		if (Tetra->isTensileorCompressSelect || Tetra->containProtectSurface
-			|| Tetra->isOverhangTet 
-			//|| Tetra->isBottomTet
-			) {
-
-			double weight = this->_get_globalSmooth_keepWeight(Tetra);
-
-			vector_matrix_b.row(keep_constraint_lineNum + tet_Num) << Tetra->R_quaternion.w() * weight
-				, Tetra->R_quaternion.vec().transpose()* weight;
-			keep_constraint_lineNum++;
-		}
-	}
-	//std::cout << "Fill D matrix" << std::endl;
-	//solve equation
-	for (int n = 0; n < 4; n++) {
-		Eigen::VectorXd Lap_ATb = matLap_AT * vector_matrix_b.col(n);
-		vector_Quat_x.col(n) = GlobalQuatSmooth_Solver.solve(Lap_ATb);
-	}
-	//update the rotation matrix generated from result quaternion
-	for (int m = 0; m < tetPatch->GetTetraNumber(); m++) {
-		QMeshTetra* Tetra = tetraPatch_elementSet[m];
-
-		//if (Tetra->isOverhangTet == false) continue;
-		Tetra->R_quaternion.w() = vector_Quat_x(m, 0);
-		Eigen::Vector3d Qvector = { vector_Quat_x(m, 1),vector_Quat_x(m, 2),vector_Quat_x(m, 3) };
-		Tetra->R_quaternion.vec() = Qvector;
-		Tetra->R_estimate = Tetra->R_quaternion.normalized().toRotationMatrix();
-	}
-}
 
 void DeformTet::runASAP_StrengthReinforcement_test() {
 
@@ -3807,7 +1790,6 @@ void DeformTet::runASAP_StrengthReinforcement_test() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish compute local frame and its inverse!\n\n");
 
@@ -3815,17 +1797,6 @@ void DeformTet::runASAP_StrengthReinforcement_test() {
 	// Main function of ASAP iteration
 	for (int loop = 0; loop < m_loopTime; loop++) {
 
-		/*debug
-		for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			if (Tetra->isTensileorCompressSelect) {
-				//std::cout << "\n------->this is strength ele" << std::endl;
-				for (int i = 0; i < 4; i++) {
-					Tetra->GetFaceRecordPtr(i + 1)->isSpecialShow = true;
-				}
-			}
-		}
-		*/
 
 		this->_calFabricationEnergy_StrengthReinforcement(frame_Local_initial_inverse);
 
@@ -4051,7 +2022,6 @@ void DeformTet::runASAP_StrengthReinforcement_test() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -4061,9 +2031,7 @@ void DeformTet::runASAP_StrengthReinforcement_test() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		std::printf("End calculation of loop %d.\n\n", loop);
@@ -4072,326 +2040,6 @@ void DeformTet::runASAP_StrengthReinforcement_test() {
 	std::printf("End calculation.\n");
 }
 
-void DeformTet::runASAP_StrengthReinforcement_stressLine() {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "initial ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initla frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish compute local frame and its inverse!\n\n");
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		/*debug
-		for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			if (Tetra->isTensileorCompressSelect) {
-				//std::cout << "\n------->this is strength ele" << std::endl;
-				for (int i = 0; i < 4; i++) {
-					Tetra->GetFaceRecordPtr(i + 1)->isSpecialShow = true;
-				}
-			}
-		}
-		*/
-
-		this->_calFabricationEnergy_StrengthReinforcement(frame_Local_initial_inverse);
-
-		for (int innerLoop = 0; innerLoop < m_innerLoopTime; innerLoop++) {
-
-#pragma omp parallel
-			{
-#pragma omp for 
-				// local rotation and scaling operation (frame_Local_new)
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-					int fdx = Tetra->GetIndexNo();
-					//add here
-					if (innerLoop == 0) {
-
-						Eigen::Vector3d center = { 0.0,0.0,0.0 };
-						Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-						//This tP is each current frame in each tet.
-						Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-						QMeshNode* nodes[4];
-						for (int i = 0; i < 4; i++) {
-							nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-							nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-						}
-						for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-						Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-						T = frame_Local_initial_inverse[fdx] * tP;
-						T_transpose = T.transpose();
-
-						///// R1 //// Eigen SVD decomposition /////
-						Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-						Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-						R = U * V.transpose();
-						Tetra->R_estimate = R;
-						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-					}
-
-					///// R2 //// Fabrication requirement /////
-					if (Tetra->isTensileorCompressSelect) {
-						Eigen::Vector3d principal_Stress_Dir = Tetra->R_estimate * Tetra->tau_max;
-
-						//Eigen::Matrix3d rotationMatrix = this->_cal_rotationMatrix_strengthReinforcement_stressLine(principal_Stress_Dir, Tetra); // bar
-						Eigen::Matrix3d rotationMatrix = this->_cal_rotationMatrix_strengthReinforcement(principal_Stress_Dir); // topopt
-						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-					}
-				}
-			}
-			std::printf("Finish new local frame calculation!\n");
-
-			this->_globalQuaternionSmooth1_strengthReinforcement();
-
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-				frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-			}
-			std::printf("Finish quaternion smooth calculation.\n");
-
-			this->_get_energy_innerLoop_strengthReinforcement();
-		}
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isTensileorCompressSelect)		weight = m_criticalTet_weight_SR;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->isTensileorCompressSelect)		weight = m_criticalTet_weight_SR;
-			if (Tetra->isBottomTet)						weight = 155;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	std::printf("End calculation.\n");
-}
 
 // true -> select critical faces // false -> all of the boundary faces
 bool DeformTet::preProcess_4SurfaceQuality(bool fucSwitch) {
@@ -4518,330 +2166,6 @@ void DeformTet::_give_All_boundary_as_ProtectRegion(QMeshPatch* patch) {
 	}
 }
 
-void DeformTet::runASAP_SurfaceQuality() {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	int critical_tet_num = 0;
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos != nullptr;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		if (Tet->containProtectSurface)	critical_tet_num++;
-	}
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All tet_Num %d , critical_tet_num %d.\n", tet_Num, critical_tet_num);
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "initial ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initla frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish compute local frame and its inverse!\n\n");
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		this->_calFabricationEnergy_SurfaceQuality();
-
-#pragma omp parallel
-		{
-#pragma omp for 
-			// local rotation and scaling operation (frame_Local_new)
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-				int fdx = Tetra->GetIndexNo();
-				double center[3] = { 0 };
-				Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-				//This tP is each current frame in each tet.
-				Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-				QMeshNode* nodes[4];
-				for (int i = 0; i < 4; i++) {
-					nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-					nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-				}
-				for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-				Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-				Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-				T = frame_Local_initial_inverse[fdx] * tP;
-				T_transpose = T.transpose();
-
-				///// R1 //// Eigen SVD decomposition /////
-				Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-				Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-				R = U * V.transpose();
-				Tetra->R_estimate = R;
-				frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-
-				///// R2 //// Fabrication requirement /////
-				if (Tetra->containProtectSurface) {
-					QMeshFace* criticalFace = NULL;
-					for (int i = 0; i < 4; i++) {
-						QMeshFace* thisFace = Tetra->GetFaceRecordPtr(i + 1);
-						if (thisFace->isQualityProtectFace) {
-							criticalFace = thisFace;
-							break;
-						}
-					}
-					if (criticalFace == NULL) std::cout << "ERROR! No quality protect face" << std::endl;
-
-					Eigen::Vector3d normal;
-					criticalFace->CalPlaneEquation();
-					criticalFace->GetNormal(normal(0), normal(1), normal(2)); // the normal of last time deform
-
-					Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-					if (normal.dot(printDir) > 0)
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(normal, this->printDir);
-					else
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(-normal,this->printDir);
-
-					//std::cout << "rotation matrix: \n" << rotationMatrix << std::endl;
-					Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-					frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-				}
-			}
-		}
-		std::printf("Finish new local frame calculation!\n");
-
-		this->_globalQuaternionSmooth1();
-		for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-		}
-		std::printf("Finish quaternion smooth calculation.\n");
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->containProtectSurface)
-				weight = m_criticalTet_weight_SQ_cover;
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->containProtectSurface)
-				weight = m_criticalTet_weight_SQ_cover;
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	std::printf("End calculation.\n");
-}
 
 void DeformTet::runASAP_SurfaceQuality_test() {
 
@@ -4905,7 +2229,6 @@ void DeformTet::runASAP_SurfaceQuality_test() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish compute local frame and its inverse!\n\n");
 
@@ -4979,7 +2302,6 @@ void DeformTet::runASAP_SurfaceQuality_test() {
 						//user select case:
 						criticalFace->select_coverLayer = 2;
 						Tetra->select_coverLayer = 2;
-						//std::cout << "rotation matrix: \n" << rotationMatrix << std::endl;
 						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
 						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
 					}
@@ -5157,7 +2479,6 @@ void DeformTet::runASAP_SurfaceQuality_test() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -5167,9 +2488,7 @@ void DeformTet::runASAP_SurfaceQuality_test() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		std::printf("End calculation of loop %d.\n\n", loop);
@@ -5178,341 +2497,6 @@ void DeformTet::runASAP_SurfaceQuality_test() {
 	std::printf("End calculation.\n");
 }
 
-void DeformTet::runASAP_SurfaceQuality_test2() {
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "initial ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initla frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish compute local frame and its inverse!\n\n");
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		this->_calFabricationEnergy_SurfaceQuality();
-
-		for (int innerLoop = 0; innerLoop < m_innerLoopTime; innerLoop++) {
-
-#pragma omp parallel
-			{
-#pragma omp for 
-				// local rotation and scaling operation (frame_Local_new)
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-					int fdx = Tetra->GetIndexNo();
-					if (innerLoop == 0) {
-						double center[3] = { 0 };
-						Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-						//This tP is each current frame in each tet.
-						Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-						QMeshNode* nodes[4];
-						for (int i = 0; i < 4; i++) {
-							nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-							nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-						}
-						for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-						Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-						T = frame_Local_initial_inverse[fdx] * tP;
-						T_transpose = T.transpose();
-
-						///// R1 //// Eigen SVD decomposition /////
-						Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-						Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-						R = U * V.transpose();
-						Tetra->R_estimate = R;
-						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-					}
-					
-					///// R2 //// Fabrication requirement /////
-					if (Tetra->containProtectSurface) {
-
-						QMeshFace* criticalFace = this->_get_initial_kept_face(Tetra);
-						Eigen::Vector3d normal = criticalFace->normal_last.normalized(); // initial face normal
-						normal = Tetra->R_estimate * normal;// virtual face normal after applying R_estimate
-
-						if (fabs(normal(1)) > m_bandWidth_SQ_rotation) { // ny out of band
-
-							Eigen::Matrix3d rotationMatrix = this->_cal_rotationMatrix_surfaceQuality(normal, Tetra, criticalFace);
-							Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-							frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-						}
-					}
-				}
-			}
-			std::printf("Finish new local frame calculation!\n");
-
-			this->_globalQuaternionSmooth1_surfaceQuality();
-			//this->_globalQuaternionSmooth4();
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-				frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-			}
-			std::printf("Finish quaternion smooth calculation.\n");
-
-			this->_get_energy_innerLoop_surfaceQuality();
-
-			if (innerLoop == (m_innerLoopTime - 3)) {
-				this->m_keep_SQ_cover = 10;
-				std::cout << "Increase the quaternion keep weight in innerloop " << innerLoop << " as " << this->m_keep_SQ_cover << std::endl;
-			}
-
-			//clear select_coverLayer flag, which is useful only for smooth4 and Smooth1_surfaceQuality();
-			
-			//if (innerLoop < m_loopTime) {
-			//	for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			//		QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			//		Tetra->select_coverLayer = 0;
-			//		for (int j = 0; j < 4; j++) {
-			//			Tetra->GetFaceRecordPtr(j + 1)->select_coverLayer = 0;
-			//		}
-			//	}
-			//}
-			
-		}
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->containProtectSurface) {
-				if (Tetra->select_coverLayer == 2)	weight = m_criticalTet_weight_SQ_cover;
-				else if (Tetra->select_coverLayer == 1)	weight = m_criticalTet_weight_SQ_vertical;
-				else weight = 0.01;
-			}
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			double weight = 1.0;
-			if (Tetra->containProtectSurface) {
-				if (Tetra->select_coverLayer == 2)	weight = m_criticalTet_weight_SQ_cover;
-				else if (Tetra->select_coverLayer == 1)	weight = m_criticalTet_weight_SQ_vertical;
-				else weight = 0.01;
-			}
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	std::printf("End calculation.\n");
-}
 
 void DeformTet::_calFabricationEnergy_SurfaceQuality() {
 
@@ -5537,7 +2521,6 @@ void DeformTet::_calFabricationEnergy_SurfaceQuality() {
 			criticalFace->CalPlaneEquation();
 			criticalFace->GetNormal(normal(0), normal(1), normal(2));
 
-			//std::cout << "critcal normal" << normal.transpose() << std::endl;
 			if (normal.dot(this->printDir) > 0)	critical_energy += acos(normal.dot(printDir));
 			else critical_energy += acos(-normal.dot(this->printDir));
 			
@@ -5580,7 +2563,6 @@ void DeformTet::_get_energy_innerLoop_surfaceQuality() {
 					critical_energy += each_critical_energy;
 				}
 
-				//std::cout << "Critical_energy of Tetra " << Tetra->GetIndexNo() << " is " << each_critical_energy << std::endl;
 			}
 		}
 	}
@@ -5588,502 +2570,7 @@ void DeformTet::_get_energy_innerLoop_surfaceQuality() {
 	std::cout << "Fabrication energy (SurfaceQuality) = " << (double)(critical_energy / critical_face_num * 180 / PI) << std::endl;
 }
 
-void DeformTet::runASAP_Hybrid_SL_SQ() {
 
-	this->_check_parameters();
-	//---------------------------------------------------------------------------------------------------------------
-	// Initialize size of nodes, faces and tets
-	int node_Num = tetPatch->GetNodeNumber();
-	int tet_Num = tetPatch->GetTetraNumber();
-	int face_Num = tetPatch->GetFaceNumber();
-
-	int neighborScale_face_num = 0;
-	for (GLKPOSITION pos = tetPatch->GetFaceList().GetHeadPosition(); pos != nullptr;) {
-		QMeshFace* face = (QMeshFace*)tetPatch->GetFaceList().GetNext(pos);
-
-		if (face->GetLeftTetra() != NULL && face->GetRightTetra() != NULL)	neighborScale_face_num++;
-	}
-
-	std::printf("All face num %d , neighborScale_face_num %d.\n", face_Num, neighborScale_face_num);
-	std::printf("A matrix sixe %d x %d\n", (5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Define variables
-	std::vector<Eigen::MatrixXd> frame_Local_new, frame_Local_initial_inverse, frame_Local_initial;
-	std::vector<Eigen::VectorXd> vector_X_Pos_Scale, vector_b;
-	// Initialize variables
-	frame_Local_new.resize(tet_Num);
-	frame_Local_initial_inverse.resize(tet_Num);
-	frame_Local_initial.resize(tet_Num);
-	vector_X_Pos_Scale.resize(3);
-	vector_b.resize(3);
-
-	for (int i = 0; i < 3; i++) {
-		vector_X_Pos_Scale[i] = Eigen::VectorXd::Zero(node_Num + tet_Num);
-		vector_b[i] = Eigen::VectorXd::Zero(5 * tet_Num + neighborScale_face_num);
-	}
-	std::cout << "Finish initializing ASAP matrices" << std::endl;
-
-	//---------------------------------------------------------------------------------------------------------------
-	// Pre-compute the initial frame and inverse of initial frame
-	for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		QMeshTetra* Tet = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-		int fdx = Tet->GetIndexNo();
-		Eigen::MatrixXd P = Eigen::MatrixXd::Zero(3, 4);
-		double center[3] = { 0 };
-		QMeshNode* nodes[4];
-
-		for (int i = 0; i < 4; i++) {
-			nodes[i] = Tet->GetNodeRecordPtr(i + 1);
-			nodes[i]->GetCoord3D_last(P(0, i), P(1, i), P(2, i));
-			for (int j = 0; j < 3; j++) center[j] += P(j, i);
-		} for (int j = 0; j < 3; j++) center[j] /= 4;
-		for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) P(j, i) -= center[j];
-
-		frame_Local_initial[fdx] = P;
-		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
-		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
-	}
-	std::printf("Finish computing local frame and its inverse!\n\n");
-
-	//this->_detectOverhangFace();
-	//---------------------------------------------------------------------------------------------------------------
-	// Main function of ASAP iteration
-	for (int loop = 0; loop < m_loopTime; loop++) {
-
-		//if (loop % 5 == 0)	this->_detectOverhangFace();
-		this->_detectOverhangFace();
-
-		//Calculate the fabrication energy of SupportLess case ()
-		this->_calFabricationEnergy_SupportLess();
-
-		//update the last coordinate position
-		/*if(loop == 4)
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* Node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-
-			double xx, yy, zz;
-			Node->GetCoord3D(xx, yy, zz);
-			Node->SetCoord3D_last(xx, yy, zz);
-
-		}*/
-
-		for (int innerLoop = 0; innerLoop < m_innerLoopTime; innerLoop++) {
-
-#pragma omp parallel
-			{
-#pragma omp for 
-				// local rotation and scaling operation (frame_Local_new)
-				for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-					QMeshTetra* Tetra = tetraPatch_elementSet[i];
-
-					int fdx = Tetra->GetIndexNo();
-					if (innerLoop == 0) {
-						double center[3] = { 0.0 };
-						Tetra->CalCenterPos(center[0], center[1], center[2]);
-
-						//This tP is each current frame in each tet.
-						Eigen::MatrixXd tP = Eigen::MatrixXd::Zero(4, 3);
-						QMeshNode* nodes[4];
-						for (int i = 0; i < 4; i++) {
-							nodes[i] = Tetra->GetNodeRecordPtr(i + 1);
-							nodes[i]->GetCoord3D(tP(i, 0), tP(i, 1), tP(i, 2));
-						}
-						for (int i = 0; i < 4; i++) for (int j = 0; j < 3; j++) tP(i, j) -= center[j];
-
-						Eigen::Matrix3d T = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d T_transpose = Eigen::Matrix3d::Zero(3, 3);
-						Eigen::Matrix3d R = Eigen::Matrix3d::Zero(3, 3);
-
-						T = frame_Local_initial_inverse[fdx] * tP;
-						T_transpose = T.transpose();
-
-						///// R1 //// Eigen SVD decomposition /////
-						Eigen::JacobiSVD<Eigen::MatrixXd> svd(T_transpose, Eigen::ComputeThinU | Eigen::ComputeThinV);
-						Eigen::Matrix3d V = svd.matrixV(), U = svd.matrixU();
-						R = U * V.transpose();
-						Tetra->R_estimate = R;
-						frame_Local_new[fdx] = R * frame_Local_initial[fdx];
-						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-					}
-
-					///// R2 //// Fabrication requirement (support less) /////
-					//if (Tetra->isOverhangTet && (loop < 4)) {
-					if (Tetra->isOverhangTet) {
-
-						Eigen::Vector3d whole_overhang_face_normal = this->_get_initial_overhang_faceNormal(Tetra);
-						/*
-						// get current face normal
-						//QMeshFace* eachFace = NULL;		int overhangFace_Num = 0;
-						//Eigen::Vector3d whole_overhang_face_normal = Eigen::Vector3d::Zero();
-						//for (int i = 0; i < 4; i++) {
-						//	eachFace = Tetra->GetFaceRecordPtr(i + 1);
-						//	if (eachFace->isOverhangFace) {
-
-						//		Eigen::Vector3d normal;
-						//		//eachFace->CalPlaneEquation();
-						//		//eachFace->GetNormal(normal(0), normal(1), normal(2));
-						//		normal = eachFace->normal_last; // initial face normal
-						//		normal = -normal;
-						//		normal.normalize();
-						//		whole_overhang_face_normal += normal;
-						//		overhangFace_Num++;
-						//	}
-						//}
-						//if (overhangFace_Num == 0) std::cout << "ERROR: none of overhang face is detected!" << std::endl;
-						//whole_overhang_face_normal.normalize();
-						*/
-
-						// virtual face normal after applying R_estimate
-						Eigen::Vector3d face_Normal_Dir = Tetra->R_estimate * whole_overhang_face_normal;
-						Tetra->vectorField_4voxelOrder_now = Tetra->R_estimate * Tetra->vectorField_4voxelOrder;
-
-						Eigen::Matrix3d rotationMatrix = _cal_rotationMatrix_supportLess(face_Normal_Dir, Tetra);
-						/*
-						Eigen::Vector3d r_axis = face_Normal_Dir.cross(Tetra->vectorField_4voxelOrder_now.normalized());
-						r_axis.normalize();// OMG!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-						Eigen::AngleAxis<double> sptFree_rotation_1
-							= Eigen::AngleAxis<double>((this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-						Eigen::Vector3d sptFree_normal_1 = sptFree_rotation_1.matrix() * face_Normal_Dir;
-						Eigen::AngleAxis<double> sptFree_rotation_2
-							= Eigen::AngleAxis<double>(-1.0 * (this->m_supportFreeAngle + 90.0) * PI / 180.0, r_axis);
-						Eigen::Vector3d sptFree_normal_2 = sptFree_rotation_2.matrix() * face_Normal_Dir;
-
-						Eigen::Vector3d sptFree_normal = Eigen::Vector3d::Zero();
-						double angel_n_nCandidate1 = acos(sptFree_normal_1.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
-						double angel_n_nCandidate2 = acos(sptFree_normal_2.dot(Tetra->vectorField_4voxelOrder_now.normalized()));
-
-						if (angel_n_nCandidate1 < angel_n_nCandidate2) { sptFree_normal = sptFree_normal_1; }
-						else { sptFree_normal = sptFree_normal_2; }
-
-						Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-						
-						rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(sptFree_normal, this->printDir);
-						*/
-
-						Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-					}
-
-					///// R2 //// Fabrication requirement (surface quality) /////
-					//if (Tetra->containProtectSurface && (loop >= 4)) {
-					if (Tetra->containProtectSurface) {
-				
-						QMeshFace* criticalFace = this->_get_initial_kept_face(Tetra);
-						Eigen::Vector3d normal = criticalFace->normal_last.normalized(); // initial face normal
-						/*
-						QMeshFace* criticalFace = NULL;
-						for (int i = 0; i < 4; i++) {
-							QMeshFace* thisFace = Tetra->GetFaceRecordPtr(i + 1);
-							if (thisFace->isQualityProtectFace) {
-								criticalFace = thisFace;
-								break;
-							}
-						}
-						if (criticalFace == NULL) std::cout << "ERROR! No quality protect face" << std::endl;
-
-						Eigen::Vector3d normal = criticalFace->normal_last.normalized(); // initial face normal
-						*/
-						
-						normal = Tetra->R_estimate * normal;// virtual face normal after applying R_estimate
-
-						if (fabs(normal(1)) > m_bandWidth_SQ_rotation) { // ny out of band
-
-							Eigen::Matrix3d rotationMatrix = this->_cal_rotationMatrix_surfaceQuality(normal, Tetra, criticalFace);
-							/*
-							double bandWidth = m_bandWidth_SQ_rotation;
-							// angle between (0 1 0) and face normal
-							double angle_dp_nf = 0.0;
-							if (normal(1) > 0)	angle_dp_nf = acos(this->printDir.dot(normal));
-							else angle_dp_nf = acos(-this->printDir.dot(normal));
-
-							// angle between face normal and band
-							Eigen::Vector3d r_axis = Eigen::Vector3d::Zero();
-							Eigen::Vector3d sufKeep_normal = Eigen::Vector3d::Zero();
-							if (normal(1) > 0) {
-								r_axis = this->printDir.cross(normal); // rotation axis // "+"
-								r_axis.normalize();
-								Eigen::AngleAxis<double> sufKeep_rotation
-									= Eigen::AngleAxis<double>(PI / 2 - asin(bandWidth), r_axis);
-								sufKeep_normal = sufKeep_rotation.matrix() * this->printDir; // "+"
-							}
-							else {
-								r_axis = -this->printDir.cross(normal); // rotation axis // "-"
-								r_axis.normalize();
-								Eigen::AngleAxis<double> sufKeep_rotation
-									= Eigen::AngleAxis<double>(PI / 2 - asin(bandWidth), r_axis);
-								sufKeep_normal = sufKeep_rotation.matrix() * (-this->printDir); // "-"
-							}
-							double angle_nf_band = acos(sufKeep_normal.dot(normal));
-
-							// decide which side to go
-							Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-							if (angle_nf_band < angle_dp_nf) { //band rotation
-								rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(normal, sufKeep_normal);
-								criticalFace->select_coverLayer = 1;
-								Tetra->select_coverLayer = 1;
-							}
-							else {// large cover
-								criticalFace->select_coverLayer = 2;
-								Tetra->select_coverLayer = 2;
-								if (normal(1) > 0)
-									rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(normal, this->printDir);// "+"
-								else
-									rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(normal, -this->printDir);// "-"
-							}
-							*/
-							Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
-							frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
-						}
-					}
-					else {}
-				}
-			}
-			std::printf("Finish new local frame calculation.\n");
-
-			//if((loop < 4))	this->_globalQuaternionSmooth1_supportLess(); //only critical
-			//else	this->_globalQuaternionSmooth1_surfaceQuality(); //only critical
-
-			this->_globalQuaternionSmooth4();
-
-
-			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-				QMeshTetra* Tetra = tetraPatch_elementSet[i];
-				frame_Local_new[i] = Tetra->R_estimate * frame_Local_initial[i];
-			}
-			std::printf("Finish quaternion smooth calculation.\n");
-			
-			this->_get_energy_innerLoop_supportLess();
-		}
-
-		// Define variables
-		Eigen::SparseMatrix<double> matrix_A_4x;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4x;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4x;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4y;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4y;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4y;
-		//
-		Eigen::SparseMatrix<double> matrix_A_4z;
-		Eigen::SparseMatrix<double> matrix_A_transpose_4z;
-		Eigen::PardisoLDLT <Eigen::SparseMatrix<double>> Solver_ASAP_4z;
-		// Initialize variables
-		matrix_A_4x.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4x.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4y.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4y.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-		matrix_A_4z.resize((5 * tet_Num + neighborScale_face_num), (node_Num + tet_Num));
-		matrix_A_transpose_4z.resize((node_Num + tet_Num), (5 * tet_Num + neighborScale_face_num));
-
-		// Fill A matrix for x,y,z
-		// Block 11 for x,y,z
-		// Important issues
-		//give memory to sparse matrix, to accerate the insert speed
-		matrix_A_4x.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4y.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-		matrix_A_4z.reserve(Eigen::VectorXi::Constant(5 * tet_Num + neighborScale_face_num, 1000));
-
-		float c1 = -0.25, c2 = 0.75;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
-			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
-
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet)		weight = m_criticalTet_weight;
-			double weight = this->_get_critcalTet_Weight(Tetra);
-
-			for (int i = 0; i < 4; i++) {
-				for (int j = 0; j < 4; j++) {
-					if (i == j) {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c2 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c2 * weight;
-					}
-					else {
-						matrix_A_4x.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4y.insert(fdx + j, vdxArr[i]) = c1 * weight;
-						matrix_A_4z.insert(fdx + j, vdxArr[i]) = c1 * weight;
-					}
-				}
-			}
-		}
-
-		// Block 12 for x,y,z
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet) weight = m_criticalTet_weight;
-			double weight = this->_get_critcalTet_Weight(Tetra);
-
-			for (int i = 0; i < 4; i++) {
-				matrix_A_4x.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](0, i); // x row
-				matrix_A_4y.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](1, i); // y row
-				matrix_A_4z.insert((fdx * 4 + i), (node_Num + fdx)) = -weight * frame_Local_new[fdx](2, i); // z row
-			}
-		}
-		// Block 21 equals to zero
-		// Block 22 for x,y,z
-		int constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-			QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-			if (Face->GetLeftTetra() == NULL || Face->GetRightTetra() == NULL) continue;
-
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4x.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4y.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetLeftTetra()->GetIndexNo()) = m_neighborScale_weight;
-			matrix_A_4z.insert(4 * tet_Num + constraint_ind, node_Num + Face->GetRightTetra()->GetIndexNo()) = -m_neighborScale_weight;
-
-			constraint_ind++;
-		}
-		// Block 31 equals to zero
-		// Block 32 for x,y,z
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			matrix_A_4x.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4y.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-			matrix_A_4z.insert((4 * tet_Num + neighborScale_face_num + constraint_ind), (node_Num + fdx)) = m_regularScale_weight;
-
-			constraint_ind++;
-		}
-
-		std::cout << "Finish fill A matrix." << std::endl;
-
-		long time = clock();
-
-		// Factorize A matrix
-		matrix_A_4x.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4x(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4x = matrix_A_4x.transpose();
-		matATA_4x = matrix_A_transpose_4x * matrix_A_4x;
-		Solver_ASAP_4x.compute(matATA_4x);
-
-		matrix_A_4y.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4y(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4y = matrix_A_4y.transpose();
-		matATA_4y = matrix_A_transpose_4y * matrix_A_4y;
-		Solver_ASAP_4y.compute(matATA_4y);
-
-		matrix_A_4z.makeCompressed();
-		Eigen::SparseMatrix<double> matATA_4z(node_Num + tet_Num, node_Num + tet_Num);
-		matrix_A_transpose_4z = matrix_A_4z.transpose();
-		matATA_4z = matrix_A_transpose_4z * matrix_A_4z;
-		Solver_ASAP_4z.compute(matATA_4z);
-
-		std::printf("Finish factorize materix A\n");
-
-		std::printf("The compress spends %f s.\n", (double(clock() - time)) / CLOCKS_PER_SEC);
-
-		// Fill b vector for x,y,z
-		//special case of regular term
-		constraint_ind = 0;
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-
-			for (int i = 0; i < 3; i++) {
-
-				vector_b[i](4 * tet_Num + neighborScale_face_num + constraint_ind) = m_regularScale_weight;
-			}
-			constraint_ind++;
-		}
-
-		// Solve x vector
-		Eigen::VectorXd ATb_4x = matrix_A_transpose_4x * vector_b[0];
-		vector_X_Pos_Scale[0] = Solver_ASAP_4x.solve(ATb_4x);
-
-		Eigen::VectorXd ATb_4y = matrix_A_transpose_4y * vector_b[1];
-		vector_X_Pos_Scale[1] = Solver_ASAP_4y.solve(ATb_4y);
-
-		Eigen::VectorXd ATb_4z = matrix_A_transpose_4z * vector_b[2];
-		vector_X_Pos_Scale[2] = Solver_ASAP_4z.solve(ATb_4z);
-
-		// Update vertex
-		for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-			QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-			int idx = node->GetIndexNo();
-
-			double xx, yy, zz;
-			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
-			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
-		}
-
-		// record the scale value
-		for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-			int fdx = Tetra->GetIndexNo();
-
-			for (int i = 0; i < 3; i++) {
-				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
-			}
-			//std::cout << std::endl;
-		}
-
-		this->_cal_virtual_Vfield();
-		std::printf("End calculation of loop %d.\n\n", loop);
-	}
-
-	// detact and draw overhang face
-	this->m_supportFreeAngle = 45.0;
-	this->_detectOverhangFace();
-	tetPatch->drawOverhangSurface = true;
-}
-
-void DeformTet::runASAP_Hybrid_SL_SQ_test() {
-	
-	this->preProcess_4SupportLess(3);
-	this->m_loopTime = 3;
-	this->m_criticalTet_weight_SL = 15.0;
-	this->m_globalSmooth_weight = 40.0;
-	this->_check_parameters();
-	this->runASAP_SupportLess_test3();
-
-	for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-
-		double xx, yy, zz;
-		Node->GetCoord3D(xx, yy, zz);
-		Node->SetCoord3D_last(xx, yy, zz);
-	}
-
-	//automatically select
-	if (true) {
-		this->_record_initial_normal3D();
-		this->preProcess_4SurfaceQuality(false);
-		this->m_loopTime = 1;
-		this->m_globalSmooth_weight = 15.0;
-		this->m_criticalTet_weight_SQ_cover = 35.0;
-		this->m_criticalTet_weight_SQ_vertical = 15.0;
-		this->_check_parameters();
-		this->runASAP_SurfaceQuality_test2();
-	}
-	// user select
-	else {
-		this->_record_initial_normal3D();
-		this->preProcess_4SurfaceQuality(true);
-		this->m_loopTime = 4;
-		this->m_globalSmooth_weight = 15.0;
-		this->m_criticalTet_weight_SQ_cover = 10.0;
-		this->m_criticalTet_weight_SQ_vertical = 0.0;
-		this->_check_parameters();
-		this->runASAP_SurfaceQuality_test();
-	}
-}
 
 //real hybrid method
 void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
@@ -6142,11 +2629,9 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish computing local frame and its inverse!\n\n");
 
-	//this->_detectOverhangFace();
 	//---------------------------------------------------------------------------------------------------------------
 	// Main function of ASAP iteration
 	for (int loop = 0; loop < m_loopTime; loop++) {
@@ -6224,12 +2709,6 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 						if (fabs(normal(1)) > m_bandWidth_SQ_rotation) { 
 
 							Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Zero();
-							/*if (innerLoop >= (m_innerLoopTime - 3)) {
-								rotationMatrix = this->_cal_rotationMatrix_surfaceQuality(normal, Tetra, boundary_Face, true);
-							}
-							else {
-								rotationMatrix = this->_cal_rotationMatrix_surfaceQuality(normal, Tetra, boundary_Face, true);
-							}*/
 							rotationMatrix = this->_cal_rotationMatrix_surfaceQuality(normal, Tetra, boundary_Face);
 							Tetra->R_estimate = rotationMatrix * Tetra->R_estimate;
 							frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
@@ -6313,8 +2792,6 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
 			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet)		weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -6338,8 +2815,6 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
 			int fdx = Tetra->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet) weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -6439,7 +2914,6 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -6449,9 +2923,7 @@ void DeformTet::runASAP_Hybrid_SL_SQ_test2() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		this->_cal_virtual_Vfield();
@@ -6520,7 +2992,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish compute local frame and its inverse!\n\n");
 
@@ -6580,7 +3051,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 						frame_Local_new[fdx] = rotationMatrix * frame_Local_new[fdx];
 					}
 
-					///// R2 //// Fabrication requirement (surface quality) /////
 					if (Tetra->containProtectSurface && !Tetra->isTensileorCompressSelect) {
 
 						QMeshFace* keptFace = this->_get_initial_kept_face(Tetra);
@@ -6664,12 +3134,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
 			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->containProtectSurface) {
-			//	if (Tetra->select_coverLayer == 2)	weight = m_criticalTet_weight_SQ_cover;
-			//	else if (Tetra->select_coverLayer == 1)	weight = m_criticalTet_weight_SQ_vertical;
-			//	else weight = 1;
-			//}
 
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
@@ -6694,12 +3158,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
 			int fdx = Tetra->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->containProtectSurface) {
-			//	if (Tetra->select_coverLayer == 2)	weight = m_criticalTet_weight_SQ_cover;
-			//	else if (Tetra->select_coverLayer == 1)	weight = m_criticalTet_weight_SQ_vertical;
-			//	else weight = 1;
-			//}
 
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
@@ -6800,7 +3258,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -6810,9 +3267,7 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		std::printf("End calculation of loop %d.\n\n", loop);
@@ -6821,136 +3276,6 @@ void DeformTet::runASAP_Hybrid_SR_SQ() {
 	std::printf("End calculation.\n");
 }
 
-void DeformTet::runASAP_Hybrid_SR_SQ_test() {
-
-	bool preProcessFinish = this->preProcess_4StrengthReinforcement();
-	if (preProcessFinish == false) { std::cout << "Pre-process did not finish, please check the FEM file read. " << std::endl; return; }
-	this->m_loopTime = 2;
-	this->m_globalSmooth_weight = 40.0;
-	this->_check_parameters();
-	this->runASAP_StrengthReinforcement_test();
-
-	for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* Node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-
-		double xx, yy, zz;
-		Node->GetCoord3D(xx, yy, zz);
-		Node->SetCoord3D_last(xx, yy, zz);
-	}
-
-	//automatically select
-	if (true) {
-		this->_record_initial_normal3D();
-		this->preProcess_4SurfaceQuality(false);
-		this->m_criticalTet_weight_SR = 15.0;
-		this->m_regularScale_weight = 1.0;
-		this->m_loopTime = 3;
-		this->m_globalSmooth_weight = 15.0;
-		this->_check_parameters();
-		this->runASAP_SurfaceQuality_test2();
-	}
-	else {// topology layers = 97
-		this->_record_initial_normal3D();
-		this->preProcess_4SurfaceQuality(true);
-		this->m_criticalTet_weight_SR = 20.0;
-		this->m_regularScale_weight = 0.2;
-		this->m_loopTime = 3;
-		this->m_globalSmooth_weight = 10.0;
-		this->_check_parameters();
-		this->runASAP_SurfaceQuality_test();// user select
-	}
-
-	//mark green flatted regions
-	/*
-			//for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
-			//	QMeshTetra* Tetra = tetraPatch_elementSet[i];
-			//	if (Tetra->containProtectSurface) {
-			//		QMeshFace* criticalFace = NULL;
-			//		for (int i = 0; i < 4; i++) {
-			//			QMeshFace* thisFace = Tetra->GetFaceRecordPtr(i + 1);
-			//			if (thisFace->isQualityProtectFace) {
-			//				criticalFace = thisFace;
-			//				break;
-			//			}
-			//		}
-			//		if (criticalFace == NULL) std::cout << "ERROR! No quality protect face" << std::endl;
-			//
-			//		for (int k = 0; k < 3; k++) {
-			//			criticalFace->GetNodeRecordPtr(k)->isSurfaceProtectNode = false;
-			//		}
-			//		if (criticalFace->select_coverLayer == 2) {
-			//			for (int k = 0; k < 3; k++) {
-			//				criticalFace->GetNodeRecordPtr(k)->isSurfaceProtectNode = true;
-			//			}
-			//		}
-			//	}
-			//}
-			*/
-
-	/*for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-				QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-				if (Face->GetLeftTetra() != NULL && Face->GetRightTetra() != NULL) continue;
-
-				if (Face->isQualityProtectFace && Face->select_coverLayer == 2) {
-					for (int k = 0; k < 3; k++) {
-						Face->GetNodeRecordPtr(k)->isSurfaceProtectNode_temp = true;
-					}
-				}
-			}
-			for (int shrinkLoop = 0; shrinkLoop < 2; shrinkLoop++) {
-				for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-					QMeshNode* thisNode = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-
-					if (thisNode->inner) continue;
-
-					for (int i = 0; i < thisNode->GetEdgeNumber(); i++) {
-
-						QMeshEdge* thisEdge = thisNode->GetEdgeRecordPtr(i + 1);
-						QMeshNode* NeighboorNode = thisEdge->GetStartPoint();
-						if (thisNode == thisEdge->GetStartPoint()) NeighboorNode = thisEdge->GetEndPoint();
-						if (NeighboorNode->inner) continue;
-
-						if (!NeighboorNode->isSurfaceProtectNode_temp) {
-							thisNode->isSurfaceProtectNode = false;
-							break;
-						}
-						else thisNode->isSurfaceProtectNode = true;
-					}
-				}
-			}*/
-
-	/*
-	for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-		if (Face->GetLeftTetra() != NULL && Face->GetRightTetra() != NULL) continue;
-
-		if (Face->isQualityProtectFace && Face->select_coverLayer == 2) {
-			double nx, ny, nz;
-			Face->CalPlaneEquation();
-			Face->GetNormal(nx, ny, nz);
-			if (abs(ny) < 0.95) Face->select_coverLayer = 0;
-		}
-	}
-	for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-
-		if (Face->GetLeftTetra() != NULL && Face->GetRightTetra() != NULL) continue;
-		for (int k = 0; k < 3; k++) { Face->GetNodeRecordPtr(k)->isSurfaceProtectNode = true; }
-	}
-	for (GLKPOSITION Pos = tetPatch->GetFaceList().GetHeadPosition(); Pos;) {
-		QMeshFace* Face = (QMeshFace*)tetPatch->GetFaceList().GetNext(Pos);
-		if (Face->GetLeftTetra() != NULL && Face->GetRightTetra() != NULL) continue;
-
-		if (Face->isQualityProtectFace && Face->select_coverLayer != 2) {
-			for (int k = 0; k < 3; k++) {
-				Face->GetNodeRecordPtr(k)->isSurfaceProtectNode = false;
-			}
-		}
-	}
-	*/
-	//end
-}
 
 //real hybrid method
 void DeformTet::runASAP_Hybrid_SL_SR() {
@@ -7009,11 +3334,9 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish computing local frame and its inverse!\n\n");
 
-	//this->_detectOverhangFace();
 	//---------------------------------------------------------------------------------------------------------------
 	// Main function of ASAP iteration
 	for (int loop = 0; loop < m_loopTime; loop++) {
@@ -7024,27 +3347,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 		// less overhang element has tau_max, we modify it
 		this->_giveBoundary_OverhangTet_stressInfo();
 
-		////debug
-		//for (GLKPOSITION Pos = tetPatch->GetTetraList().GetHeadPosition(); Pos;) {
-		//	QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
-		//
-		//	//std::cout << "I am here ++++++++++++++++++++++++++++++++++++++ " << std::endl;
-		//
-		//	if (Tetra->isOverhangTet && Tetra->isTensileorCompressSelect) {
-		//		std::cout << "\n>this is hybrid ele" << std::endl;
-		//	}
-		//
-		//	if (Tetra->isOverhangTet && !Tetra->isTensileorCompressSelect) {
-		//		//std::cout << "\nthis is overhang ele------->" << std::endl;
-		//	}
-		//
-		//	if (!Tetra->isOverhangTet && Tetra->isTensileorCompressSelect) {
-		//		//std::cout << "\n------->this is strength ele" << std::endl;
-		//		for (int i = 0; i < 4; i++) {
-		//			Tetra->GetFaceRecordPtr(i + 1)->isSpecialShow = true;
-		//		}
-		//	}
-		//}
 		////
 
 		//Calculate the fabrication energy of SupportLess case ()
@@ -7091,7 +3393,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 
 					///// R2 //// Fabrication requirement: only support-less /////
 					if (Tetra->isOverhangTet && !Tetra->isTensileorCompressSelect) {
-					//if (Tetra->isOverhangTet) {
 
 						QMeshFace* overhangFace = this->_get_initial_overhang_face(Tetra);
 						// initial face normal
@@ -7135,12 +3436,7 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 			}
 			std::printf("Finish new local frame calculation.\n");
 
-			/*if (innerLoop == (m_innerLoopTime - 3)) {
-				this->m_keep_SQ_cover = 10;
-				std::cout << "Increase the quaternion keep weight in innerloop " << innerLoop << " as " << this->m_keep_SQ_cover << std::endl;
-			}*/
 
-			//this->_globalQuaternionSmooth4_withoutBottom();
 			this->_globalQuaternionSmooth4();
 
 			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
@@ -7188,8 +3484,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
 			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet)		weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -7213,8 +3507,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
 			int fdx = Tetra->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet) weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -7314,7 +3606,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -7324,9 +3615,7 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		this->_cal_virtual_Vfield();
@@ -7334,7 +3623,6 @@ void DeformTet::runASAP_Hybrid_SL_SR() {
 	}
 
 	// detact and draw overhang face
-	//tetPatch->drawStressField = false;
 	this->m_supportFreeAngle = 45.0;
 	this->_detectOverhangFace();
 	tetPatch->drawOverhangSurface = true;
@@ -7397,11 +3685,9 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 		frame_Local_initial[fdx] = P;
 		frame_Local_initial_inverse[fdx] = Eigen::MatrixXd::Zero(3, 4);
 		frame_Local_initial_inverse[fdx] = (P.transpose()).completeOrthogonalDecomposition().pseudoInverse();
-		//std::cout << frame_Local_initial[fdx] << std::endl << std::endl;
 	}
 	std::printf("Finish computing local frame and its inverse!\n\n");
 
-	//this->_detectOverhangFace();
 	//---------------------------------------------------------------------------------------------------------------
 	// Main function of ASAP iteration
 	for (int loop = 0; loop < m_loopTime; loop++) {
@@ -7410,7 +3696,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 		this->_detectOverhangFace2();
 
 		// less overhang element has tau_max, we modify it
-		// this->_giveBoundary_OverhangTet_stressInfo();
 
 		//Calculate the fabrication energy of SupportLess case ()
 		this->_calFabricationEnergy_SupportLess();
@@ -7506,7 +3791,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 				std::cout << "Increase the quaternion keep weight in innerloop " << innerLoop << " as " << this->m_keep_SQ_cover << std::endl;
 			}
 
-			//this->_globalQuaternionSmooth4_withoutBottom();
 			this->_globalQuaternionSmooth4();
 
 			for (int i = 0; i < tetPatch->GetTetraNumber(); i++) {
@@ -7555,8 +3839,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 			int fdx = Tetra->GetIndexNo() * 4;	int vdxArr[4];
 			for (int i = 0; i < 4; i++) vdxArr[i] = Tetra->GetNodeRecordPtr(i + 1)->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet)		weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -7580,8 +3862,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 			QMeshTetra* Tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(Pos);
 			int fdx = Tetra->GetIndexNo();
 
-			//double weight = 1.0;
-			//if (Tetra->isOverhangTet) weight = m_criticalTet_weight;
 			double weight = this->_get_critcalTet_Weight(Tetra);
 
 			for (int i = 0; i < 4; i++) {
@@ -7681,7 +3961,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 			double xx, yy, zz;
 			node->SetCoord3D(vector_X_Pos_Scale[0](idx), vector_X_Pos_Scale[1](idx), vector_X_Pos_Scale[2](idx));
 			node->GetCoord3D(xx, yy, zz);
-			//std::printf("New coordinate xx %f , yy %f , zz %f.\n", xx, yy, zz);
 		}
 
 		// record the scale value
@@ -7691,9 +3970,7 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 
 			for (int i = 0; i < 3; i++) {
 				Tetra->scaleValue_vector[i] = vector_X_Pos_Scale[i](node_Num + fdx);
-				//std::cout << vector_X_Pos_Scale[i](node_Num + fdx) << " ";
 			}
-			//std::cout << std::endl;
 		}
 
 		this->_cal_virtual_Vfield();
@@ -7701,7 +3978,6 @@ void DeformTet::runASAP_Hybrid_SL_SR_SQ() {
 	}
 
 	// detact and draw overhang face
-	//tetPatch->drawStressField = false;
 	this->m_supportFreeAngle = 45.0;
 	this->_detectOverhangFace();
 	tetPatch->drawOverhangSurface = true;
@@ -7741,7 +4017,6 @@ void DeformTet::_moveModel2Center() {
 		zz -= centerZz;
 
 		node->SetCoord3D(xx, yy, zz);
-		//node->SetCoord3D_last(xx, yy, zz);
 	}
 }
 
@@ -7829,7 +4104,6 @@ void DeformTet::find_bestPrintingOrientation(bool is_Compute) {
 			std::cout << ".";
 		}
 		std::cout << std::endl;
-		//std::cout << eachOverhangArea << std::endl << loc << std::endl;
 
 		int ind;
 		eachOverhangArea.minCoeff(&ind);
@@ -7840,8 +4114,6 @@ void DeformTet::find_bestPrintingOrientation(bool is_Compute) {
 	else {
 		if (tetModel_Name == "fertility") bestOrientation_arrow = { 1.0, -1.0 , 0.0 };
 		if (tetModel_Name == "topopt_new3") bestOrientation_arrow = { 1.0, -1.2 , 0.0 };
-		//if (tetModel_Name == "topopt_new4") bestOrientation_arrow = { 1.0, -1.14 , 0.0 };
-		//if (tetModel_Name == "topopt_new4") bestOrientation_arrow = { -0.2, -0.2 , 1.0 };
 		if (tetModel_Name == "hook") bestOrientation_arrow = { 1.0, 0.0 , 0.0 };
 
 		bestOrientation_arrow.normalize();
@@ -7986,34 +4258,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_strengthReinforcement(Eigen::Vect
 	return rotationMatrix;
 }
 
-Eigen::Matrix3d DeformTet::_cal_rotationMatrix_strengthReinforcement_stressLine(
-	Eigen::Vector3d principal_Stress_Dir, QMeshTetra* Tetra) {
-
-	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-	Eigen::Vector3d coord3D_eleCenter = Eigen::Vector3d::Zero();
-	Tetra->CalCenterPos(coord3D_eleCenter[0], coord3D_eleCenter[1], coord3D_eleCenter[2]);
-		
-	if (coord3D_eleCenter[0] > 60 && coord3D_eleCenter[0] < 140 )
-	{
-
-		Eigen::Vector3d projectDir; // assume the printing direction is (0,1,0)
-		projectDir << principal_Stress_Dir(0), 0.0, principal_Stress_Dir(2);
-		projectDir.normalized();
-
-		rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(principal_Stress_Dir, projectDir);
-	}
-	
-	if (coord3D_eleCenter[0] > 0)
-	{
-		Eigen::Vector3d source = { 0.0, 1.0, 0.0 };
-		double t = ((inital_range[1] - coord3D_eleCenter[0]) / (inital_range[1] - inital_range[0])) * PI * 0.7;
-		Eigen::Vector3d target = { 0.0, sin(t), cos(t) };
-		//std::cout << "target vector :" << target.transpose() << std::endl;
-		rotationMatrix = rotationMatrix * Eigen::Quaterniond().setFromTwoVectors(source, target);
-	}
-
-	return rotationMatrix;
-}
 
 // one tet only has one kept face
 QMeshFace* DeformTet::_get_initial_kept_face(QMeshTetra* Tetra){
@@ -8180,12 +4424,9 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFac
 	// plane: ( vertical to n_f with D(+/-0.1) )
 	//  keepFace_normal_new = overhangFace_normal_new
 	Eigen::Vector3d n_plane = overhangFace_normal_new;
-	//n_plane = { -0.5, -sqrt(3)/2 ,0 };
 	n_plane.normalize();
-	//double D1 = m_bandWidth_SQ_rotation; double D2 = -D1;
 	// circle: (d_g & n_f)
 	Eigen::Vector3d rAxis = overhangFace_normal_new.cross(Tetra->vectorField_4voxelOrder_now.normalized());
-	//rAxis = { 0,0,1 };
 	rAxis.normalize();
 	Eigen::Vector3d i = { 1.0,0.0,0.0 };	Eigen::Vector3d k = { 0.0,0.0,1.0 };
 	Eigen::Vector3d a = rAxis.cross(i);
@@ -8202,21 +4443,14 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFac
 		std::cout << "error: the m should not be zero, please check!\n " <<
 			"C:/Users/zhang/Dropbox/Siggraph_2022/Randering/Matlab_code/intersection_plane_circle.m " << std::endl;
 		/*std::cout << a.transpose() << "   \n" << n_plane.transpose() << std::endl;*/
-		//std::cout << "overhangFace_normal_new " << overhangFace_normal_new.transpose() << std::endl;
-		//std::cout << "Tetra->R_estimate " << Tetra->R_estimate.transpose() << std::endl;
 	}
 	double n = n_plane.dot(b); 
 
 	double theta = atan(-m / n);
 	Eigen::Vector3d intersect_Pnt_1 = a * cos(theta) + b * sin(theta);
-	//intersect_Pnt_1 << intersect_Pnt_1(2), intersect_Pnt_1(1), intersect_Pnt_1(0);
 	theta += PI;
 	Eigen::Vector3d intersect_Pnt_2 = a * cos(theta) + b * sin(theta);
-	//intersect_Pnt_2 << intersect_Pnt_2(2), intersect_Pnt_2(1), intersect_Pnt_2(0);
 
-	//Tetra->vectorField_4voxelOrder_now << sqrt(3) / 2, 0.5, 0;
-	//Tetra->vectorField = Tetra->vectorField_4voxelOrder_now;
-	//Tetra->isCollisionTetra = true;
 
 	//5 candidates
 	Eigen::MatrixXd candidate_Vec(5, 3);
@@ -8224,13 +4458,9 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFac
 	//one
 	Eigen::AngleAxis<double> sl_sq_R_1 = Eigen::AngleAxis<double>(asin(this->m_bandWidth_SQ_rotation), rAxis);  //"+" angle /intersect_Pnt_1
 	candidate_Vec.row(0) << (sl_sq_R_1.matrix() * intersect_Pnt_1).transpose();
-	//std::cout << "----------- sl_sq_R_1.matrix(): ------------ \n" << sl_sq_R_1.matrix() << std::endl;
-	//std::cout << "----------- sl_sq_R_1.matrix() * intersect_Pnt_1: ------------ \n" << sl_sq_R_1.matrix() * intersect_Pnt_1 << std::endl;
 	//two
 	Eigen::AngleAxis<double> sl_sq_R_2 = Eigen::AngleAxis<double>(-asin(this->m_bandWidth_SQ_rotation), rAxis); //"-" angle /intersect_Pnt_1
 	candidate_Vec.row(1) << (sl_sq_R_2.matrix() * intersect_Pnt_1).transpose();
-	//std::cout << "----------- sl_sq_R_2.matrix(): ------------ \n" << sl_sq_R_2.matrix() << std::endl;
-	//std::cout << "----------- sl_sq_R_2.matrix() * intersect_Pnt_1: ------------ \n" << sl_sq_R_2.matrix() * intersect_Pnt_1 << std::endl;
 	
 	//three
 	Eigen::AngleAxis<double> sl_sq_R_3 = Eigen::AngleAxis<double>(asin(this->m_bandWidth_SQ_rotation), rAxis);  //"+" angle /intersect_Pnt_2
@@ -8241,7 +4471,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFac
 	//five
 	candidate_Vec.row(4) << overhangFace_normal_new.transpose();
 
-	//std::cout << "----------- candidate_Vec: ------------ \n" << candidate_Vec << std::endl;
 
 	Eigen::Vector3d selected_normal = Eigen::Vector3d::Zero();
 	double min_angel_n_nCandidate = PI;
@@ -8254,7 +4483,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SQ(Eigen::Vector3d overhangFac
 		}
 	}
 
-	//std::cout << "----------- selected_normal: ------------ \n" << selected_normal.transpose() << std::endl;
 
 	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
 	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(selected_normal, this->printDir);
@@ -8309,13 +4537,9 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SR_SQ(
 	//one
 	Eigen::AngleAxis<double> sl_sq_R_1 = Eigen::AngleAxis<double>(asin(this->m_bandWidth_SQ_rotation), rAxis);  //"+" angle /intersect_Pnt_1
 	candidate_Vec.row(0) << (sl_sq_R_1.matrix() * intersect_Pnt_1).transpose();
-	//std::cout << "----------- sl_sq_R_1.matrix(): ------------ \n" << sl_sq_R_1.matrix() << std::endl;
-	//std::cout << "----------- sl_sq_R_1.matrix() * intersect_Pnt_1: ------------ \n" << sl_sq_R_1.matrix() * intersect_Pnt_1 << std::endl;
 	//two
 	Eigen::AngleAxis<double> sl_sq_R_2 = Eigen::AngleAxis<double>(-asin(this->m_bandWidth_SQ_rotation), rAxis); //"-" angle /intersect_Pnt_1
 	candidate_Vec.row(1) << (sl_sq_R_2.matrix() * intersect_Pnt_1).transpose();
-	//std::cout << "----------- sl_sq_R_2.matrix(): ------------ \n" << sl_sq_R_2.matrix() << std::endl;
-	//std::cout << "----------- sl_sq_R_2.matrix() * intersect_Pnt_1: ------------ \n" << sl_sq_R_2.matrix() * intersect_Pnt_1 << std::endl;
 
 	//three
 	Eigen::AngleAxis<double> sl_sq_R_3 = Eigen::AngleAxis<double>(asin(this->m_bandWidth_SQ_rotation), rAxis);  //"+" angle /intersect_Pnt_2
@@ -8328,7 +4552,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SR_SQ(
 	//six
 	candidate_Vec.row(5) << -n_plane.transpose();
 
-	//std::cout << "----------- candidate_Vec: ------------ \n" << candidate_Vec << std::endl;
 
 	Eigen::Vector3d selected_normal = Eigen::Vector3d::Zero();
 	double min_angel_n_nCandidate = PI;
@@ -8341,7 +4564,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SR_SQ(
 		}
 	}
 
-	//std::cout << "----------- selected_normal: ------------ \n" << selected_normal.transpose() << std::endl;
 
 	
 	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(selected_normal, this->printDir);
@@ -8349,99 +4571,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SR_SQ(
 	return rotationMatrix;
 }
 
-Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SR(
-	Eigen::Vector3d overhangFace_normal, Eigen::Vector3d principal_Stress_Dir, QMeshTetra* Tetra) {
-
-	overhangFace_normal.normalize();
-	principal_Stress_Dir.normalize();
-
-	Eigen::Vector3d selected_normal = Eigen::Vector3d::Zero();
-	Eigen::MatrixXd candidate_Vec(2, 3);
-	candidate_Vec.setZero();
-	double min_angel_n_nCandidate = PI;
-	/*
-	//double instersection node
-	if (fabs(overhangFace_normal.dot(principal_Stress_Dir)) < 
-		cos((m_supportFreeAngle * PI / 180.0))
-		){
-
-		Eigen::Vector3d vec = Eigen::Vector3d::Zero();
-		Eigen::Vector3d node = Eigen::Vector3d::Zero();
-		bool isIntersect_2plane = _intersect3D_plane_plane(
-			overhangFace_normal, sin((m_supportFreeAngle * PI / 180.0)),
-			principal_Stress_Dir, 0.0, node, vec);
-		if (isIntersect_2plane) {
-			Eigen::Vector3d center = Eigen::Vector3d::Zero();
-			double mu1, mu2 = 0.0;
-			bool isIntersect_line_sphere = _intersect3D_line_sphere(node, node + vec, center, 1.0, mu1, mu2);
-			if (isIntersect_line_sphere) {
-				candidate_Vec.row(0) = (node + mu1 * vec).transpose(); //p1
-				candidate_Vec.row(1) = (node + mu2 * vec).transpose(); //p2
-				std::cout << "0. find two intersection node, please check.\n";
-			}
-			else {
-				std::cout << "1. there is no intersection node, please check.\n";
-			}
-		}
-		else 
-			std::cout << "2. there is no intersection line, please check.\n";
-
-	}
-	//infinite node on the ring (band)
-	else {
-
-		Eigen::Vector3d rAxis = principal_Stress_Dir.cross(this->printDir);
-		rAxis.normalize();
-		Eigen::AngleAxis<double> SL_SR_rotation	= Eigen::AngleAxis<double>(PI / 2, rAxis);
-		candidate_Vec.row(0) = (SL_SR_rotation.matrix() * principal_Stress_Dir).transpose(); // "+"
-		SL_SR_rotation = Eigen::AngleAxis<double>(-PI / 2, rAxis);
-		candidate_Vec.row(1) = (SL_SR_rotation.matrix() * principal_Stress_Dir).transpose(); // "-"
-	}
-	*/
-
-	//double instersection node
-	Eigen::Vector3d vec = Eigen::Vector3d::Zero();
-	Eigen::Vector3d node = Eigen::Vector3d::Zero();
-	bool isIntersect_2plane = _intersect3D_plane_plane(
-		overhangFace_normal, sin((m_supportFreeAngle * PI / 180.0)),
-		principal_Stress_Dir, 0.0, node, vec);
-	if (isIntersect_2plane) {
-		Eigen::Vector3d center = Eigen::Vector3d::Zero();
-		double mu1, mu2 = 0.0;
-		bool isIntersect_line_sphere = _intersect3D_line_sphere(node, node + vec, center, 1.0, mu1, mu2);
-		if (isIntersect_line_sphere) {
-			candidate_Vec.row(0) = (node + mu1 * vec).transpose(); //p1
-			candidate_Vec.row(1) = (node + mu2 * vec).transpose(); //p2
-			std::cout << "0. find two intersection node.\n";
-		}
-		else {
-			Eigen::Vector3d rAxis = principal_Stress_Dir.cross(this->printDir);
-			rAxis.normalize();
-			Eigen::AngleAxis<double> SL_SR_rotation = Eigen::AngleAxis<double>(PI / 2, rAxis);
-			candidate_Vec.row(0) = (SL_SR_rotation.matrix() * principal_Stress_Dir).transpose(); // "+"
-			SL_SR_rotation = Eigen::AngleAxis<double>(-PI / 2, rAxis);
-			candidate_Vec.row(1) = (SL_SR_rotation.matrix() * principal_Stress_Dir).transpose(); // "-"
-			std::cout << "1. there is no intersection node.\n";
-		}
-	}
-	else
-		std::cout << "2. there is no intersection line, please check.\n";
-
-
-	for (int i = 0; i < 2; i++) {
-
-		double angel_n_nCandidate = acos(candidate_Vec.row(i).dot(this->printDir));
-		if (angel_n_nCandidate < min_angel_n_nCandidate) {
-			selected_normal = candidate_Vec.row(i);
-			min_angel_n_nCandidate = angel_n_nCandidate;
-		}
-	}
-
-	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
-	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(selected_normal, this->printDir);
-	//std::cout << "\n/--------------_cal_rotationMatrix_SL_SR once. ---------------/" << std::endl;
-	return rotationMatrix;
-}
 
 Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SR_Iter(
 	Eigen::Vector3d overhangFace_normal, Eigen::Vector3d principal_Stress_Dir,
@@ -8455,7 +4584,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SR_Iter(
 
 	Eigen::Vector3d selected_normal = this->printDir;
 
-	//std::cout << "the innerLoop number is " << innerLoop << std::endl;
 
 	if (innerLoop % 2 == 0) {
 		selected_normal = _projection_vector2Plane(current_pos, principal_Stress_Dir);
@@ -8474,7 +4602,6 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SR_Iter(
 
 	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
 	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(selected_normal, this->printDir);
-	//std::cout << "\n/--------------_cal_rotationMatrix_SL_SR_Iter once. ---------------/" << std::endl;
 	return rotationMatrix;
 }
 
@@ -8507,86 +4634,10 @@ Eigen::Matrix3d DeformTet::_cal_rotationMatrix_SL_SR_Iter(
 
 	Eigen::Matrix3d rotationMatrix = Eigen::Matrix3d::Identity();
 	rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(selected_normal, this->printDir);
-	//std::cout << "\n/--------------_cal_rotationMatrix_SL_SR_Iter once. ---------------/" << std::endl;
 	return rotationMatrix;
 }
 
-// plane_2_plane intersection
-// plane 1: n1 = (a1, b1, c1) d1 --> a1x + b1y + c1z + d1 = 0
-// plane 2: n2 = (a2, b2, c2) d2-- > a2x + b2y + c2z + d2 = 0
-// reference: https://blog.csdn.net/qinqinxiansheng/article/details/104615531?spm=1001.2101.3001.6650.6&utm_medium=distribute.pc_relevant.none-task-blog-2%7Edefault%7EBlogCommendFromBaidu%7ERate-6.pc_relevant_default&depth_1-utm_source=distribute.pc_relevant.none-task-blog-2%7Edefault%7EBlogCommendFromBaidu%7ERate-6.pc_relevant_default&utm_relevant_index=9
-bool DeformTet::_intersect3D_plane_plane(
-	Eigen::Vector3d n1, double d1, Eigen::Vector3d n2, double d2, 
-	Eigen::Vector3d& node, Eigen::Vector3d& vec) {
-	// get vector
-	vec = n1.cross(n2);
-	if (vec.norm() < 1e-5) return false;
-	vec.normalize();
-	// get node
-	node.setZero();
-	Eigen::Vector3d temp_node = Eigen::Vector3d::Zero();
-	double x, y, z = 0.0;
-	double a1 = n1(0); double b1 = n1(1); double c1 = n1(2);
-	double a2 = n2(0); double b2 = n2(1); double c2 = n2(2);
-	if (vec(0) != 0) { // given x = 0 for two plane equation
-		x = 0;
-		z = -(d1 / b1 - d2 / b2) / (c1 / b1 - c2 / b2);
-		y = -c1 / b1 * z - d1 / b1;
-	}
-	temp_node << x, y, z;
-	node << x, y, z;
 
-	if (vec(1) != 0) { // given y = 0 for two plane equation
-		y = 0;
-		z = (a1 * d2 - a2 * d1) / (a1 * c2 - a2 * c1);
-		x = -c1 / a1 * z - d1 / a1;
-	}
-	temp_node << x, y, z;
-	if (node.norm() > temp_node.norm())		node << x, y, z;
-
-	if (vec(2) != 0) { // given z = 0 for two plane equation
-		z = 0;
-		y = (a2 * d1 - a1 * d2) / (a1 * b2 - a2 * b1);
-		x = -b1 / a1 * y - d1 / a1;
-	}
-	if (node.norm() > temp_node.norm())		node << x, y, z;
-
-	return true;
-}
-
-// sphere_2_line intersection
-// Line: O->T; Sphere: center,R; mu: Explicit argument
-// reference: http://www.ambrsoft.com/TrigoCalc/Sphere/SpherLineIntersection_.htm
-bool DeformTet::_intersect3D_line_sphere
-(Eigen::Vector3d O, Eigen::Vector3d T, Eigen::Vector3d Center, double R, double& mu1, double& mu2) {
-
-	//std::cout << R << std::endl;
-
-	double a = (T - O).squaredNorm();
-	double b = -2 * (T - O).dot(Center - O);
-	double c = (Center - O).squaredNorm() - R * R;
-
-	double bb4ac = b * b - 4 * a * c;
-
-	if (fabs(a) == 0 || bb4ac <= 0) {
-		mu1 = 0;
-		mu2 = 0;
-		return false;
-	}
-
-	mu1 = (-b + sqrt(bb4ac)) / (2 * a);
-	mu2 = (-b - sqrt(bb4ac)) / (2 * a);
-
-	// keep mu1 < mu2
-	if (mu2 < mu1) {
-		double temp_mu = mu1;
-		mu1 = mu2;
-		mu2 = temp_mu;
-		//std::cout << "exchange mu1,mu2" << std::endl;
-	}
-
-	return true;
-}
 
 void DeformTet::_giveBoundary_OverhangTet_stressInfo() {
 
@@ -8634,29 +4685,4 @@ Eigen::Vector3d DeformTet::_rotate_vector_deg(Eigen::Vector3d pnt,
 	Eigen::Vector3d new_pnt = R.matrix()* pnt;
 	return new_pnt;
 }
-
-//
-void DeformTet::delete_selected_ele_stress_line(){
-
-	for (GLKPOSITION pos = tetPatch->GetTetraList().GetHeadPosition(); pos != nullptr;) {
-		QMeshTetra* tetra = (QMeshTetra*)tetPatch->GetTetraList().GetNext(pos);
-
-		int selectedNUM = 0;
-		for (int i = 0; i < 4; i++) {
-			if (tetra->GetNodeRecordPtr(i + 1)->isHandle)
-				selectedNUM++;
-		}
-
-		if (selectedNUM == 4) {
-			tetra->isTensileorCompressSelect = false;
-			//std::cout << "delete 1 selected_ele stress_line. " << std::endl;
-		}
-
-	}
-
-	for (GLKPOSITION Pos = tetPatch->GetNodeList().GetHeadPosition(); Pos;) {
-		QMeshNode* node = (QMeshNode*)tetPatch->GetNodeList().GetNext(Pos);
-
-		node->isHandle = false;
-	}
-}
+

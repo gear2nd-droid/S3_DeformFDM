@@ -59,16 +59,12 @@ private:
     int gcodetimerItertime;
     int simuLayerInd;
     Eigen::MatrixXf Gcode_Table;
-    //unsigned int operationTime = 0;
     /* ------------------------ */
 	GLKObList polygenMeshList;
 
 private:
     void createActions();
     void createTreeView();
-	void showTetraDeformationRatio();
-	void MoveHandleRegion();
-	void QTgetscreenshoot();
 
     PolygenMesh *getSelectedPolygenMesh();
 
@@ -76,7 +72,6 @@ private:
     QStandardItemModel *treeModel;
 
     DeformTet* ShapeUpOperator_stressLine = NULL;
-    //FileIO* IO_operator;
     Fabrication* fabriOperator;
     SupportGeneration* supportGene;
     GcodeGeneration* GcodeGene;
@@ -102,14 +97,11 @@ private:
     void _vectorField_smooth(int smoothLoop, bool is_normalize);
     void _vectorField_2_scalarField(bool Up_Vector_Direction);
     void _vectorField_2_scalarField_withHardConstrain(QMeshPatch* tetMesh);
-    void _compVectorField_smooth_withHardConstrain(QMeshPatch* tetMesh);
 
     int _mark_SurfaceKeep_region(QMeshPatch* patch);
     void _surfaceKeepRegion_flooding(QMeshPatch* patch, int index);
     void _fixScalarField_surfaceKeepRegion(QMeshPatch* patch, int splitTime);
     void _compScalarField_normalizedValue(QMeshPatch* tetMesh);
-    void _detect_Neighbor_Tetrahedral(std::vector< QMeshTetra* >& TetraSet,
-        QMeshTetra* Tetra, bool neighb_type);
 
     void _setParameter(double rot_phi, double rot_theta, double modelHeight_y);
     void _compTetMeshVolumeMatrix(QMeshPatch* patch);
@@ -142,9 +134,7 @@ private slots:
     void on_treeView_clicked(const QModelIndex &index);
 
 	/*This is S^3 Deformmation*/
-    void runBest_Orientation_calculation();
     void runDeformation_supportLess_ASAP();
-    //void runDeformation_supportLess_ASAP_test();
     void runDeformation_strengthReinforcement_ASAP();
     void runDeformation_surfaceQuality_ASAP();
     void runDeformation_SL_SQ_ASAP();
@@ -152,56 +142,27 @@ private slots:
     void runDeformation_SL_SR_ASAP();
     void runDeformation_SL_SR_SQ_ASAP();
  
-    void readStressField_strengthReinforcement_ASAP_stressLine();
-    void deleteFEAselection_strengthReinforcement_ASAP_stressLine();
-    void runDeformation_strengthReinforcement_ASAP_stressLine();
 
     void inverseDeformation();
     void curvedLayer_Generation();
     void adaptiveHeight_curvedLayer_Generation();
 
     /*This is forIO operation*/
-    void run_tet2surface();
     void output_IsoLayer_set();
     void output_Toolpath_set();
-    void output_vectorVSobjective();
     void output_userWaypoints();
-    void output_stress_field();
-    void output_Qvector_field();
     void output_ScalarOrHeight_field();
-    void output_deformedTet();
-    void output_preProcess_waypoints_4_Robot();
-    void output_discreteTet();
-    void output_discreteTet_obj();
-    void output_materialRot_4CAE();
 
     /*This is for Display*/
     void change_isoLayer_Display();
     void changeWaypointDisplay();
     void all_isoLayer_Display();
-    void show_ScaleValue();
-    void split_Show_TET_Mesh();
     void change_maxLayerNum_normalORcompatible();
     void special_Draw_Command();
 
     /*This is for Fabrication*/
-    void model_ROT_MOVE();
-    void concave_Detect_vector();
-    void concave_Smooth_vector();
-    void concave_Detect_Smooth_vector();
-    void collisionChecking_layer();
-    void reMark_collisionVector();
-    void collisionAware_Flattening();
 
-    void initial_Guess_SupportEnvelope_Generation();
-    void initial_Guess_SupportEnvelope_Generation_plus();
 
-    void compatibleLayer_Generation();
-    void mark_OverhangFace();
-    void reMark_OverhangFace();
-    void build_Support_Tree_Skeleton();
-    void generate_slim_supportLayer();
-    void toolPath_Generation();
     void toolPath_hybrid_Generation();
 
     /*This is for G-code Generation*/

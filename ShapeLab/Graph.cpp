@@ -30,7 +30,6 @@ void Graph::printPath(std::vector<int> parent, int j) {
 
 	printPath(parent, parent[j]);
 
-	//printf("%d ", j);
 	path.push_back(j);
 }
 
@@ -96,7 +95,6 @@ void Graph::shortestPath(int src)
 	//Print shortest distances stored in dist[] and its path
 	//protection
 	if (endNode_indexSet.size() < 2) std::cout << "ERROR: the NUM of end node candidate is wrong! "<< std::endl;
-	//printf("Vertex\t Distance\tPath");
 	//find the index of end Node in Graph with minimum cost
 	double minCost = INF; int minCost_Index = -1;
 	for (int i = 0; i < endNode_indexSet.size(); i++){
@@ -107,10 +105,6 @@ void Graph::shortestPath(int src)
 		}
 	}
 	//find the index of Node in Graph with minimum cost
-	//printf("\n%d -> %d \t\t %f\t\t%d ",	src, minCost_Index, minCost, src);
-	//printf("%f\n",	minCost);
-	//printf("Path:\n");
 	path.push_back(src);
 	printPath(parent, minCost_Index);
-	//printf("\n");
 }

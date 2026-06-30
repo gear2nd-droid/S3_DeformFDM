@@ -55,15 +55,11 @@ void GcodeGeneration::_getFileName_Set(std::string dirctory, std::vector<std::st
     DIR* dp;
     struct dirent* ep;
     std::string fullDir = dirctory;
-    //cout << fullDir << endl;
     dp = opendir(fullDir.c_str());
-    //dp = opendir("../Waypoints");
 
     if (dp != NULL) {
         while (ep = readdir(dp)) {
-            //cout << ep->d_name << endl;
             if ((std::string(ep->d_name) != ".") && (std::string(ep->d_name) != "..")) {
-                //cout << ep->d_name << endl;
                 fileNameCell.push_back(std::string(ep->d_name));
             }
         }
@@ -76,7 +72,6 @@ void GcodeGeneration::_getFileName_Set(std::string dirctory, std::vector<std::st
     std::vector<std::string> copy_fileNameCell = fileNameCell;
     for (int i = 0; i < copy_fileNameCell.size(); i++) {
 
-        //std::cout << copy_fileNameCell[i] << std::endl;
 
         int layerFile_Ind = -1;
         std::string::size_type supportFlag = copy_fileNameCell[i].find("S");
@@ -141,11 +136,9 @@ void GcodeGeneration::_readWayPointData(std::string packName) {
         else	waypoint->is_SupportLayer = true;
 
         waypoint->inputPosNorFile(filename, m_Yup2Zup);
-        //if (m_modelName == "yoga_icra") this->cleanInputNormal(waypoint);
         this->_modifyCoord(waypoint, m_Yup2Zup); // give last normal and position info
     }
 
-    // MoveModel(Xmove, Ymove, Zmove);
     for (GLKPOSITION patchPos = m_Waypoints->GetMeshList().GetHeadPosition(); patchPos;) {
         QMeshPatch* waypoint_patch = (QMeshPatch*)m_Waypoints->GetMeshList().GetNext(patchPos);
         for (GLKPOSITION Pos = waypoint_patch->GetNodeList().GetHeadPosition(); Pos;) {
@@ -159,7 +152,6 @@ void GcodeGeneration::_readWayPointData(std::string packName) {
 
             Node->m_printPos << xx, yy, zz;
             Node->m_printNor << -nx, -ny, -nz;
-            //if (m_modelName == "yoga_icra") Node->m_printNor << nx, ny, nz; // for yoga
             Node->m_printNor = Node->m_printNor.normalized();
 
             Node->SetCoord3D(xx, yy, zz);
@@ -196,7 +188,6 @@ void GcodeGeneration::_readSliceData(std::string packName) {
         this->_modifyCoord(layers, m_Yup2Zup);
     }
 
-    // MoveModel(Xmove, Ymove, Zmove);
     for (GLKPOSITION patchPos = m_Slices->GetMeshList().GetHeadPosition(); patchPos;) {
         QMeshPatch* slice_patch = (QMeshPatch*)m_Slices->GetMeshList().GetNext(patchPos);
         for (GLKPOSITION Pos = slice_patch->GetNodeList().GetHeadPosition(); Pos;) {
@@ -252,7 +243,6 @@ void GcodeGeneration::_readCncData(int input_Step) {
         cncPatch->patchName = CNCfileSet[i].data();
         if(input_Step == 1)
             cncPatch->drawThisPatch = true;
-        //this->_modifyCoord(cncPatch, m_Yup2Zup);
     }
 }
 
@@ -429,14 +419,8 @@ void GcodeGeneration::_cal_Height() {
     }
 
     //// Temp move the plateform to model bottom for height calculaltion
-    //for (GLKPOSITION Pos = patch_PrintPlatform->GetNodeList().GetHeadPosition(); Pos;) {
-    //    QMeshNode* platform_Node = (QMeshNode*)patch_PrintPlatform->GetNodeList().GetNext(Pos);
 
-    //    double xx, yy, zz;
-    //    platform_Node->GetCoord3D(xx, yy, zz);
-    //    platform_Node->SetCoord3D(xx + m_Xmove, yy + m_Ymove, zz + m_Zmove);
 
-    //}
 
 #pragma omp parallel
     {
@@ -506,10 +490,8 @@ void GcodeGeneration::_cal_Height() {
                         PQP_Distance(&dres, bLayerPQP[i], p, 0.0, 0.0);
 
                         double Height = dres.Distance(); // Height of this layer
-                        //int minTriIndex = dres.last_tri->id;	// closest triangle
                         if (minHeight > Height) minHeight = Height;
                     }
-                    //cout << minHeight << endl;
                     Node->m_DHW(1) = minHeight;//if (WayPointPatch->GetIndexNo() == 0) Node->m_DHW(1) -= m_Zmove;
 
                     //retouch layer height
@@ -524,12 +506,6 @@ void GcodeGeneration::_cal_Height() {
                         ratio = 1.4;
                     
 
-                    //if (x < 0.4)
-                    //    ratio = 0.8;
-                    //else if (x < 0.8)
-                    //    ratio = 0.8 * exp(2.8 * (x - 0.4));
-                    //else
-                    //    ratio = 2.5;
 
 
                     Node->m_DHW(1) = ratio * x;
@@ -542,14 +518,8 @@ void GcodeGeneration::_cal_Height() {
     }
 
     // return the plateform to zero bottom
-    //for (GLKPOSITION Pos = patch_PrintPlatform->GetNodeList().GetHeadPosition(); Pos;) {
-    //    QMeshNode* platform_Node = (QMeshNode*)patch_PrintPlatform->GetNodeList().GetNext(Pos);
 
-    //    double xx, yy, zz;
-    //    platform_Node->GetCoord3D(xx, yy, zz);
-    //    platform_Node->SetCoord3D(xx - m_Xmove, yy - m_Ymove, zz - m_Zmove);
 
-    //}
 
     std::printf("TIMER -- Height Calculation takes %ld ms.\n", clock() - time);
     std::cout << "------------------------------------------- Waypoint Height Calculation Finish!\n" << std::endl;
@@ -646,7 +616,6 @@ void GcodeGeneration::_output_DHW() {
             std::sprintf(targetFilename, "%s%d%s", testFile_Dir.c_str(), WayPointPatch->GetIndexNo(), ".txt");
         }
 
-        // cout << targetFilename << endl;
 
         FILE* fp = fopen(targetFilename, "w");
         if (!fp)	return;
@@ -666,7 +635,6 @@ void GcodeGeneration::_output_DHW() {
 
         fclose(fp);
 
-        //cout << "-------------------- Layer " << WayPointPatch->GetIndexNo() << " LayerHeight Data Write" << endl;
     }
     std::cout << "\n------------------------------------------- Waypoint DHW Data Write Finish!\n" << std::endl;
 
@@ -752,14 +720,9 @@ void GcodeGeneration::singularityOpt() {
                     if (C2temp > 180.0)	C2temp -= 360.0; // control the range of C2 into the (-180,180]
 
                     //// prevBC always BC1
-                    //if (fabs(C2temp) < fabs(prevBC(1))) {
-                    //    prevBC(0) = -prevBC(0);
-                    //    prevBC(1) = C2temp;
-                    //}
 
                     break;
                 }
-                //cout << "prevBC: " << prevBC << endl;
 
                 for (int Index = 0; Index < layerJumpPatchSet.size(); Index++) {
                     //1.0 find the singularity waypoints
@@ -815,7 +778,6 @@ void GcodeGeneration::singularityOpt() {
 
                         if (delataC_deg > maxDeltaC) {
 
-                            //std::cout << "\n\n\n I am here \n\n\n" << std::endl;
 
                             Node->insertNodesNum = int(delataC_deg / maxDeltaC) + 1;
 
@@ -827,9 +789,7 @@ void GcodeGeneration::singularityOpt() {
                                 int alpha = i + 1;
 
                                 Eigen::Vector3d node_printPos = Node->m_printPos;
-                                //Node->GetCoord3D_last(node_printPos[0], node_printPos[1], node_printPos[2]);
                                 Eigen::Vector3d next_node_printPos = nextNode->m_printPos;
-                                //nextNode->GetCoord3D_last(next_node_printPos[0], next_node_printPos[1], next_node_printPos[2]);
 
                                 Eigen::Vector3d iNode_coord3D = Eigen::Vector3d::Zero();
                                 iNode_coord3D = (1.0 - alpha / double(Node->insertNodesNum + 1)) * node_printPos +
@@ -909,7 +869,6 @@ void GcodeGeneration::singularityOpt_newConfig() {
 
                     break;
                 }
-                //cout << "prevBC: " << prevBC << endl;
 
                 for (int Index = 0; Index < layerJumpPatchSet.size(); Index++) {
                     //1.0 find the singularity waypoints
@@ -944,74 +903,6 @@ void GcodeGeneration::singularityOpt_newConfig() {
                     Node->m_XYZBCE(5) = E;
                 }
 
-                // get insert waypoints (I don't use it now)
-                if(false){
-                    for (int Index = 0; Index < layerJumpPatchSet.size(); Index++) {
-
-                        bool is_print = true;
-                        if (layerJumpPatchSet[Index]->GetNodeNumber() < toolpath_filter_threshold) {
-                            is_print = false; continue;
-                        }
-                        // get insert num for all of points
-                        for (GLKPOSITION Pos = layerJumpPatchSet[Index]->GetNodeList().GetHeadPosition(); Pos;) {
-                            QMeshNode* Node = (QMeshNode*)layerJumpPatchSet[Index]->GetNodeList().GetNext(Pos);
-
-                            // ignore the last point(without next)
-                            if (Node->Jump_SecIndex == (layerJumpPatchSet[Index]->GetNodeNumber() - 1)) continue;
-
-                            GLKPOSITION nextPos = layerJumpPatchSet[Index]->GetNodeList().Find(Node)->next;
-                            QMeshNode* nextNode = (QMeshNode*)layerJumpPatchSet[Index]->GetNodeList().GetAt(nextPos);
-
-                            // the diff C of two neighbor node is too large
-                            double delataC_deg = fabs(Node->m_XYZBCE(4) - nextNode->m_XYZBCE(4));
-
-                            if (delataC_deg > maxDeltaC) {
-
-                                //std::cout << "\n\n\n I am here \n\n\n" << std::endl;
-
-                                Node->insertNodesNum = int(delataC_deg / maxDeltaC) + 1;
-
-                                std::cout << "Node->insertNodesNum" << Node->insertNodesNum << std::endl;
-
-                                Node->insertNodesInfo.resize(Node->insertNodesNum);
-                                for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
-
-                                    int alpha = i + 1;
-
-                                    Eigen::Vector3d node_printPos = Node->m_printPos;
-                                    //Node->GetCoord3D_last(node_printPos[0], node_printPos[1], node_printPos[2]);
-                                    Eigen::Vector3d next_node_printPos = nextNode->m_printPos;
-                                    //nextNode->GetCoord3D_last(next_node_printPos[0], next_node_printPos[1], next_node_printPos[2]);
-
-                                    Eigen::Vector3d iNode_coord3D = Eigen::Vector3d::Zero();
-                                    iNode_coord3D = (1.0 - alpha / double(Node->insertNodesNum + 1)) * node_printPos +
-                                        (alpha / double(Node->insertNodesNum + 1)) * next_node_printPos;
-
-                                    double iNode_B = (1.0 - alpha / double(Node->insertNodesNum + 1)) * Node->m_XYZBCE(3) +
-                                        (alpha / double(Node->insertNodesNum + 1)) * nextNode->m_XYZBCE(3);
-
-                                    double iNode_C = (1.0 - alpha / double(Node->insertNodesNum + 1)) * Node->m_XYZBCE(4) +
-                                        (alpha / double(Node->insertNodesNum + 1)) * nextNode->m_XYZBCE(4);
-
-                                    double iNode_E = (1.0 - alpha / double(Node->insertNodesNum + 1)) * Node->m_XYZBCE(5) +
-                                        (alpha / double(Node->insertNodesNum + 1)) * nextNode->m_XYZBCE(5);
-
-                                    double iNode_B_rad = DEGREE_TO_ROTATE(iNode_B);
-                                    double iNode_C_rad = DEGREE_TO_ROTATE(iNode_C);
-
-                                    double iNode_X = iNode_coord3D[0] - r * cos(iNode_C_rad) + h * sin(iNode_C_rad) * sin(iNode_B_rad) + r;
-                                    double iNode_Y = iNode_coord3D[1] - r * sin(iNode_C_rad) - h * cos(iNode_C_rad) * sin(iNode_B_rad);
-                                    double iNode_Z = iNode_coord3D[2] + h * cos(iNode_B_rad) - h;
-
-                                    Node->insertNodesInfo[i] = Eigen::MatrixXd::Zero(1, 6);
-
-                                    Node->insertNodesInfo[i] << iNode_X, iNode_Y, iNode_Z, iNode_B, iNode_C, iNode_E;
-                                }
-
-                            }
-                        }
-                    }
-                }
             }
         }
     }
@@ -1055,8 +946,6 @@ std::vector<QMeshPatch*> GcodeGeneration::_getJumpSection_patchSet(QMeshPatch* p
         Node->Jump_SecIndex = JumpPatch_NodeIndex;
         JumpPatch_NodeIndex++;
     }
-    //std::cout << "-----------------------------------" << std::endl;
-    //std::cout << "--> Split ToolPath into JumpSection" << std::endl;
 
     return layerJumpPatchSet;
 }
@@ -1079,7 +968,6 @@ void GcodeGeneration::_markSingularNode(QMeshPatch* patch) {
         QMeshNode* Node = (QMeshNode*)patch->GetNodeList().GetNext(Pos);
 
         Eigen::Vector2d Cspece_Coord;
-        // Cal C space Coordinate : Cspece = Nx/Nz, Ny/Nz;
         Cspece_Coord << Node->m_printNor(0) / Node->m_printNor(2),
             Node->m_printNor(1) / Node->m_printNor(2);
 
@@ -1195,7 +1083,6 @@ void GcodeGeneration::_getSingularSec(QMeshPatch* patch, Eigen::MatrixXd& sectio
         sectionTable(i, 0) = srtPntIndTable[i];
         sectionTable(i, 1) = endPntIndTable[i];
     }
-    //std::cout << "sectionTable:\n"<<sectionTable << std::endl;
 }
 
 void GcodeGeneration::_projectAnchorPoint(QMeshPatch* patch) {
@@ -1225,14 +1112,6 @@ void GcodeGeneration::_projectAnchorPoint(QMeshPatch* patch) {
             Node->SetNormal_last(anchor_Nx, anchor_Ny, anchor_Nz);
             Node->m_printNor << anchor_Nx, anchor_Ny, anchor_Nz;
 
-            //cal the angle of before and after of anchor normal
-            if (false) {
-                double change = ROTATE_TO_DEGREE(
-                    _safe_acos(
-                        m_printNor_before.dot(Node->m_printNor)
-                        / m_printNor_before.norm() / Node->m_printNor.norm()));
-                std::cout << " the angle of before and after of anchor normal is " << change << std::endl;
-            }
         }
     }
 }
@@ -1264,8 +1143,6 @@ void GcodeGeneration::_getBCtable2(QMeshPatch* patch, Eigen::MatrixXd& B1C1table
 
         // only use solve 2
         // modified by tianyu 10/04/2022
-        //B1C1table(i, 0) = B2C2table(i, 0);
-        //B1C1table(i, 1) = B2C2table(i, 1);
     }
 }
 
@@ -1303,7 +1180,6 @@ void GcodeGeneration::_motionPlanning3(
     int lines = patch->GetNodeNumber();
     Eigen::MatrixXd BC_Matrix(lines, 2); BC_Matrix = Eigen::MatrixXd::Zero(lines, 2);
     std::vector<int> solveFlag(lines);// 1 -> solve 1 // 2 -> solve 2
-    // std::vector<int> insertNum(lines);// insertNum for large BC change at the beginning point
     int sectionNumber = 0;
     int sectionAmount = sectionTable.rows();
 
@@ -1493,8 +1369,6 @@ void GcodeGeneration::_motionPlanning3(
         Node->m_XYZBCE(4) = BC_Matrix(nodeIndex, 1); //deg
 
         Node->solveSeclct = solveFlag[nodeIndex];
-        //cout << Node->solveSeclct << endl;
-        //Node->insertNodesNum = insertNum[nodeIndex];
 
     }
 }
@@ -1518,14 +1392,6 @@ bool GcodeGeneration::_chooseB1C1(const Eigen::RowVector2d& B1C1, const Eigen::R
     if ((rad_v_C1_v_Cp + rad_B1_rad_Bp) > (rad_v_C2_v_Cp + rad_B2_rad_Bp)) {
         isB1C1 = false;
 
-        //std::cout << "----------------------------\n use 2 solve" << std::endl;
-        //std::cout << "B1C1 = " << B1C1 << std::endl;
-        //std::cout << "B2C2 = " << B2C2 << std::endl;
-        //std::cout << "prevBC = " << prevBC << std::endl;
-        //std::cout << "rad_v_C1_v_Cp = " << rad_v_C1_v_Cp << std::endl;
-        //std::cout << "rad_B1_rad_Bp = " << rad_B1_rad_Bp << std::endl;
-        //std::cout << "rad_v_C2_v_Cp = " << rad_v_C2_v_Cp << std::endl;
-        //std::cout << "rad_B2_rad_Bp = " << rad_B2_rad_Bp << std::endl;
     }
     return isB1C1;
 }
@@ -1565,7 +1431,6 @@ void GcodeGeneration::_getXYZ(QMeshPatch* patch) {
         Node->m_XYZBCE(1) = px * sin(rad_C) + py * cos(rad_C) - h * sin(rad_B);
         Node->m_XYZBCE(2) = pz - h * (1 - cos(rad_B));
 
-        //if (Node->m_XYZBCE(2) < 0.0) { Node->negativeZ = true; }
     }
 }
 
@@ -1586,13 +1451,11 @@ void GcodeGeneration::_getXYZ_newConfig(QMeshPatch* patch) {
         Node->m_XYZBCE(1) = py - r * sin(rad_C) - h * cos(rad_C) * sin(rad_B);
         Node->m_XYZBCE(2) = pz + h * cos(rad_B) - h;
 
-        //if (Node->m_XYZBCE(2) < 0.0) { Node->negativeZ = true; }
     }
 }
 
 void GcodeGeneration::_calDHW2E(QMeshPatch* patch, bool hysteresis_switch) {
 
-    // E = E + ratio * height * length * width;
     // Dicided by CNC W.R.T (E:Volume:E = 0.45)
 
     double ratio = 0.58;// 0.58 for normal 0.75
@@ -1723,9 +1586,7 @@ void GcodeGeneration::_verifyPosNor() {
 
             Eigen::Vector3d finalNormal = { finalNx, finalNy, finalNz };
             double angle = _getAngle3D(finalNormal, Node->m_printNor, true);
-            //if (angle >= 0.0001) {
             if (angle > (m_lambdaValue * 2 + 1.0)) {
-                //if (Node->isSingularNode) cout << "this is a singular node";
                 std::cout << "--------------------------------" << std::endl;
                 std::cout << "Layer " << WayPointPatch->GetIndexNo() << " Point Index " << Node->GetIndexNo() << std::endl;
                 std::cout << "The angle is " << angle << std::endl;
@@ -1781,9 +1642,7 @@ void GcodeGeneration::_verifyPosNor_newConfig() {
 
             Eigen::Vector3d finalNormal = { finalNx, finalNy, finalNz };
             double angle = _getAngle3D(finalNormal, Node->m_printNor, true);
-            //if (angle >= 0.0001) {
             if (angle > (m_lambdaValue * 2 + 1.0)) {
-                //if (Node->isSingularNode) cout << "this is a singular node";
                 std::cout << "--------------------------------" << std::endl;
                 std::cout << "Layer " << WayPointPatch->GetIndexNo() << " Point Index " << Node->GetIndexNo() << std::endl;
                 std::cout << "The angle is " << angle << std::endl;
@@ -1835,7 +1694,6 @@ void GcodeGeneration::testXYZBCE(bool testXYZBC_E_switch) {
             std::sprintf(targetFilename, "%s%d%s", testData_Dir.c_str(), WayPointPatch->GetIndexNo(), ".txt");
         }
 
-        // cout << targetFilename << endl;
 
         FILE* fp = fopen(targetFilename, "w");
         if (!fp)	return;
@@ -1853,11 +1711,9 @@ void GcodeGeneration::testXYZBCE(bool testXYZBC_E_switch) {
 
             for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
 
-                //cout << "Node->insertNodesInfo.size() = " << Node->insertNodesInfo.size() << endl;
 
                 Eigen::MatrixXd eachInsertNode_XYZBCE = Node->insertNodesInfo[i];
 
-                //cout << "eachInsertNode_XYZBCE = " << eachInsertNode_XYZBCE << endl;
 
                 fprintf(fp, "%f %f %f %f %f %f %d %d %d\n",
                     eachInsertNode_XYZBCE(0), eachInsertNode_XYZBCE(1), eachInsertNode_XYZBCE(2),
@@ -1869,7 +1725,6 @@ void GcodeGeneration::testXYZBCE(bool testXYZBC_E_switch) {
 
         std::fclose(fp);
 
-        //cout << "-------------------- Layer " << WayPointPatch->GetIndexNo() << " XYZBCD Data Write" << endl;	
     }
     std::cout << "------------------------------------------- XYZBCD Data Write Finish!\n" << std::endl;
 }
@@ -1910,7 +1765,6 @@ void GcodeGeneration::detectCollision_2() {
         }
     }
 
-    //std::cout << "model name = " << m_modelName << std::endl;
     if(plateform_Patch == NULL) std::cout << "no platform patch, please check" << std::endl;
     // get the patch polygenMesh_PrintHead
     QMeshPatch* eHeadPatch = NULL;
@@ -1976,7 +1830,6 @@ void GcodeGeneration::detectCollision_2() {
             //end
 
             Eigen::VectorXi check_below_WpSet_flag = Eigen::VectorXi::Zero(check_below_WpSet.size());
-            // speed up the code about the _checkSingleNodeCollision();
 #pragma omp parallel
             {
 #pragma omp for  
@@ -2015,10 +1868,6 @@ void GcodeGeneration::detectCollision_2() {
                 for (int i = 0; i < check_below_WpSet_flag.size(); i++) {
                     if (check_below_WpSet_flag[i] == 1) {
                         check_below_WpSet[i]->iscollided = true;
-                        //std::cout << "Layer:[" << Node->GetMeshPatchPtr()->GetIndexNo() 
-                        //    << "]\tPnt Index:[" << Node->GetIndexNo() << "]\t-COLLISION." << std::endl;
-                        //std::cout << "Collided point: Layer:[" << check_below_WpSet[i]->GetMeshPatchPtr()->GetIndexNo()
-                        //    << "]\tPnt Index:[" << check_below_WpSet[i]->GetIndexNo() << "]" << std::endl;
                     }
                 }
             }
@@ -2081,7 +1930,6 @@ void GcodeGeneration::_locate_EHead_printPos(QMeshPatch* eHeadPatch, Eigen::Vect
 
     rotationMatrix = Eigen::Quaterniond().setFromTwoVectors(eHeadInitNorm, norm);
 
-    //std::cout << rotationMatrix << std::endl;
 
     for (GLKPOSITION Pos = eHeadPatch->GetNodeList().GetHeadPosition(); Pos;) {
         QMeshNode* eHeadNode = (QMeshNode*)eHeadPatch->GetNodeList().GetNext(Pos);
@@ -2089,11 +1937,9 @@ void GcodeGeneration::_locate_EHead_printPos(QMeshPatch* eHeadPatch, Eigen::Vect
         Eigen::Vector3d eHeadNodePos;
 
         eHeadNode->GetCoord3D_last(eHeadNodePos(0), eHeadNodePos(1), eHeadNodePos(2));
-        //nozzleNodePos = rotationMatrix * nozzleNodePos;
         eHeadNodePos = rotationMatrix * eHeadNodePos + nodePos;
 
         eHeadNode->SetCoord3D(eHeadNodePos(0), eHeadNodePos(1), eHeadNodePos(2));
-        //std::cout << nozzleNodePos(0) << "," << nozzleNodePos(1) << "," << nozzleNodePos(2) << std::endl;
     }
 }
 
@@ -2120,13 +1966,10 @@ bool GcodeGeneration::_isPnt_in_mesh(QMeshPatch* surfaceMesh, Eigen::Vector3d no
         if (this->IntersectTriangle(orig, dir, v0, v1, v2))
             intersection_Time++;
     }
-    //std::cout << "intersection Num " << intersection_Time << std::endl;
     if (intersection_Time % 2 != 0) {
-        //std::cout << "in the mesh" << std::endl;
         return true;
     }
     else return false;
-    //std::cout << "be out of mesh" << std::endl;
 }
 
 // Determine whether a ray intersect with a triangle
@@ -2302,7 +2145,6 @@ void GcodeGeneration::_get_GraphNode_List(QMeshPatch* patch, std::vector<collisi
                     double rad_XtiltAngle = DEGREE_TO_ROTATE(XtiltAngle);
 
                     Eigen::Vector3d candidateNor = _calCandidateNormal(Node->m_printNor, rad_ZrotateAngle, rad_XtiltAngle);
-                    //cout << "candidateNor:\n " << candidateNor << endl;
 
                     bool iscollision_candidate_cNode = false;
                     _locate_EHead_printPos(eHeadPatch, Node->m_printPos, candidateNor);
@@ -2319,7 +2161,6 @@ void GcodeGeneration::_get_GraphNode_List(QMeshPatch* patch, std::vector<collisi
 
                         layerLoop++;
                     }
-                    // speed up the code about the _checkSingleNodeCollision();
 #pragma omp parallel
                     {
 #pragma omp for  
@@ -2420,7 +2261,6 @@ void GcodeGeneration::_get_GraphNode_List_newConfig(QMeshPatch* patch, std::vect
                     double rad_XtiltAngle = DEGREE_TO_ROTATE(XtiltAngle);
 
                     Eigen::Vector3d candidateNor = _calCandidateNormal(Node->m_printNor, rad_ZrotateAngle, rad_XtiltAngle);
-                    //cout << "candidateNor:\n " << candidateNor << endl;
 
                     bool iscollision_candidate_cNode = false;
                     _locate_EHead_printPos(eHeadPatch, Node->m_printPos, candidateNor);
@@ -2437,7 +2277,6 @@ void GcodeGeneration::_get_GraphNode_List_newConfig(QMeshPatch* patch, std::vect
 
                         layerLoop++;
                     }
-                    // speed up the code about the _checkSingleNodeCollision();
 #pragma omp parallel
                     {
 #pragma omp for  
@@ -2557,12 +2396,8 @@ void GcodeGeneration::_install_BC(Eigen::Vector3d temp_Normal,
     }
 
     //keep the first is Solution 1   
-    //graph_Node.push_back(cNode_1);
-    //graph_Node.push_back(cNode_2);
 
     //keep use Solution 1
-    //graph_Node.push_back(cNode_2);
-    //graph_Node.push_back(cNode_2);
 }
 
 void GcodeGeneration::_install_BC_newConfig(Eigen::Vector3d temp_Normal,
@@ -2592,12 +2427,8 @@ void GcodeGeneration::_install_BC_newConfig(Eigen::Vector3d temp_Normal,
     }
 
     //keep the first is Solution 1   
-    //graph_Node.push_back(cNode_1);
-    //graph_Node.push_back(cNode_2);
 
     //keep use Solution 1
-    //graph_Node.push_back(cNode_2);
-    //graph_Node.push_back(cNode_2);
 }
 
 void GcodeGeneration::_build_Graph(QMeshPatch* patch, std::vector<collision_Node>& graph_Node) {
@@ -2628,7 +2459,6 @@ void GcodeGeneration::_build_Graph(QMeshPatch* patch, std::vector<collision_Node
                     graph_Node[i].B_value, graph_Node[i].C_value,
                     graph_Node[j].B_value, graph_Node[j].C_value);
 
-                //if (i == graph_Node.size() / 2) weight *= 5;
 
                 g.addEdge(i, weight, j);
             }
@@ -2639,9 +2469,7 @@ void GcodeGeneration::_build_Graph(QMeshPatch* patch, std::vector<collision_Node
     for (int i = 0; i < g.path.size(); i++) {
         graph_Node[g.path[i]].waypoint_N_i->m_XYZBCE(3) = graph_Node[g.path[i]].B_value;
         graph_Node[g.path[i]].waypoint_N_i->m_XYZBCE(4) = graph_Node[g.path[i]].C_value;
-        //std::cout << g.path[i] << " ";
     }
-    //std::cout << std::endl;
 
     //BC -> normal -> show
     for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
@@ -2687,7 +2515,6 @@ void GcodeGeneration::_build_Graph_newConfig(QMeshPatch* patch, std::vector<coll
                     graph_Node[i].B_value, graph_Node[i].C_value,
                     graph_Node[j].B_value, graph_Node[j].C_value);
 
-                //if (i == graph_Node.size() / 2) weight *= 5;
 
                 g.addEdge(i, weight, j);
             }
@@ -2698,9 +2525,7 @@ void GcodeGeneration::_build_Graph_newConfig(QMeshPatch* patch, std::vector<coll
     for (int i = 0; i < g.path.size(); i++) {
         graph_Node[g.path[i]].waypoint_N_i->m_XYZBCE(3) = graph_Node[g.path[i]].B_value;
         graph_Node[g.path[i]].waypoint_N_i->m_XYZBCE(4) = graph_Node[g.path[i]].C_value;
-        //std::cout << g.path[i] << " ";
     }
-    //std::cout << std::endl;
 
     //BC -> normal -> show
     for (GLKPOSITION Pos = patch->GetNodeList().GetHeadPosition(); Pos;) {
@@ -2733,7 +2558,6 @@ double GcodeGeneration::_weight_calculation(double B_i, double C_i, double B_ii,
     double rad_delta_C = _safe_acos(v_C_i.dot(v_C_ii));
 
     return (rad_delta_B + rad_delta_C);							    //L1-Norm
-    //return std::sqrt(pow(rad_delta_B, 2) + pow(rad_delta_C, 2));	//L2-Norm
 }
 
 //Function for feedrate optimization
@@ -2767,7 +2591,6 @@ void GcodeGeneration::feedrateOpt() {
                     feedRate = last_feedRate;
                 }
                 else {
-                    //feedRate = base_Feedrate * d / l;
                     feedRate = base_Feedrate * sqrt(d);
                 }
 
@@ -2779,16 +2602,13 @@ void GcodeGeneration::feedrateOpt() {
 
                 if (feedRate >= max_Feedrate) {
                     feedRate = max_Feedrate;
-                    //std::cout << "more than max: node ind: "<< Node->GetIndexNo() << " l: " << l << " d: " << d << std::endl;
                 }
                 if (feedRate <= min_Feedrate) {
                     feedRate = min_Feedrate;
-                    //std::cout << "less than min: node ind: " << Node->GetIndexNo() << " l: " << l << " d: " << d << std::endl;
                 }
                     
             }
 
-            //if (is_planar_printing) feedRate = 500;
             Node->m_F = feedRate;
             last_feedRate = feedRate;
         }
@@ -2799,251 +2619,6 @@ void GcodeGeneration::feedrateOpt() {
 /* Main Function for Gcode Write_continousPrint */
 /*******************************************/
 
-//void GcodeGeneration::writeGcode(std::string GcodeDir) {
-//    std::cout << "------------------------------------------- " << GcodeDir << " Gcode Writing ..." << std::endl;
-//
-//    // First varify the tip height is larger than 0.0; IMPORTANT
-//    for (GLKPOSITION Pos = m_Waypoints->GetMeshList().GetHeadPosition(); Pos;) {
-//        QMeshPatch* WayPointPatch = (QMeshPatch*)m_Waypoints->GetMeshList().GetNext(Pos);
-//
-//        if (WayPointPatch->GetIndexNo() < m_FromIndex || WayPointPatch->GetIndexNo() > m_ToIndex) continue;
-//
-//        Eigen::Vector4d tipPos_4d_initial = Eigen::Vector4d::Zero();    tipPos_4d_initial << 0.0, 0.0, 0.0, 1.0;
-//        Eigen::Vector4d tipPos_4d = Eigen::Vector4d::Zero();
-//
-//        for (GLKPOSITION Pos = WayPointPatch->GetNodeList().GetHeadPosition(); Pos;) {
-//            QMeshNode* Node = (QMeshNode*)WayPointPatch->GetNodeList().GetNext(Pos);
-//            double X = Node->m_XYZBCE(0); double Y = Node->m_XYZBCE(1); double Z = Node->m_XYZBCE(2);
-//            double B = Node->m_XYZBCE(3); double C = Node->m_XYZBCE(4); double E = Node->m_XYZBCE(5);
-//
-//            double rad_B = DEGREE_TO_ROTATE(B);
-//            double rad_C = DEGREE_TO_ROTATE(C);
-//
-//            Eigen::Matrix4d Offset;
-//            Offset << 1, 0, 0, X,
-//                0, 1, 0, Y,
-//                0, 0, 1, Z + h,
-//                0, 0, 0, 1;
-//
-//            Eigen::Matrix4d Rot_B;
-//            Rot_B << 1, 0, 0, 0,
-//                0, cos(rad_B), -sin(rad_B), 0,
-//                0, sin(rad_B), cos(rad_B), 0,
-//                0, 0, 0, 1;
-//
-//            Eigen::Matrix4d Offset_back;
-//            Offset_back << 1, 0, 0, 0,
-//                0, 1, 0, 0,
-//                0, 0, 1, -h,
-//                0, 0, 0, 1;
-//
-//            tipPos_4d = Offset * Rot_B * Offset_back * tipPos_4d_initial;
-//
-//            if (tipPos_4d[2] < 0.0) {
-//
-//                std::cout << "error: Tip will hit the bottom, DANGER!!!" << std::endl;
-//                return;
-//            }
-//        }
-//    }
-//
-//    // Define the basic parameter
-//    double Z_home = 300;						// The hight of Home point; / mm
-//    double Z_high = 3;// h;  						// The hight of G1 point(for safety); / mm
-//    if (is_planar_printing) Z_high = 2.0;
-//    double Z_compensateUpDistance = 2;			// The hight of waiting distance of extruder; / mm
-//    double moveBack_dist = 30;                  // tool move bace distance
-//    double moveRetn_dist = 2;                   // tool move bace distance
-//
-//    int F_G1_move = 3000;                       // Speed of move
-//    int F_G1_1stlayer = 650;				    // Speed of G1(special 1st layer)
-//    int F_G1_original = 750;					// Speed of G1 original material (normal 2ed~layers)
-//    int F_G1_support = F_G1_original;			// Speed of G1 support material (normal 2ed~layers)
-//    int F_PumpBack = 6000;						// Speed of F_PumpBack
-//    int F_PumpCompensate = 900;				    // Speed of PumpCompensate
-//    int F_Retract = 2000;                       // Speed of tool retract
-//
-//    double E_PumpBack = -15.0; 					// The extruder pump back Xmm
-//    double E_PumpCompensate = 13.0;				// The extruder pump compensate Xmm
-//    double E_PumpCompensateL1 = 10;				// The extruder pump compensate for 1st layer Xmm
-//    double E_PumpCompensateNewE = 10;			// The extruder pump compensate for new type layer Xmm
-//
-//    char targetFilename[1024];
-//    std::sprintf(targetFilename, "%s%s", "../DataSet/G_CODE/", GcodeDir.c_str());
-//    FILE* fp = fopen(targetFilename, "w");
-//    if (!fp) {
-//        perror("Couldn't open the directory");
-//        return;
-//    }
-//
-//    // Record the max Z for security consideration (the first printed layer)
-//    GLKPOSITION layer1st_Pos = m_Waypoints->GetMeshList().FindIndex(m_FromIndex);
-//    QMeshPatch* layer1st_WayPointPatch = (QMeshPatch*)m_Waypoints->GetMeshList().GetAt(layer1st_Pos);
-//
-//    double Z_max = -99999.9;
-//    for (GLKPOSITION Pos = layer1st_WayPointPatch->GetNodeList().GetHeadPosition(); Pos;) {
-//        QMeshNode* Node = (QMeshNode*)layer1st_WayPointPatch->GetNodeList().GetNext(Pos);
-//
-//        if (Node->m_XYZBCE(2) > Z_max) { Z_max = Node->m_XYZBCE(2); }
-//    }
-//    // Record the layer type of the first printed layer
-//    bool IsSupportLayer_last = layer1st_WayPointPatch->is_SupportLayer;
-//
-//    // Give the start message of G_code
-//    std::fprintf(fp, "G21\n");
-//    std::fprintf(fp, "G40\n");
-//    std::fprintf(fp, "G49\n");
-//    std::fprintf(fp, "G80\n");
-//    std::fprintf(fp, "G90\n");
-//    std::fprintf(fp, "M5\n");
-//    std::fprintf(fp, "T1 M6\n");
-//    std::fprintf(fp, "G54\n");
-//    std::fprintf(fp, "(Position 1)\n");
-//    std::fprintf(fp, "G94\n");
-//    std::fprintf(fp, "G1 X0.000 Y0.000 Z%.2f B0.000 C0.000 F%d\n", Z_home, F_G1_move);
-//
-//    for (GLKPOSITION Pos = m_Waypoints->GetMeshList().GetHeadPosition(); Pos;) {
-//        QMeshPatch* WayPointPatch = (QMeshPatch*)m_Waypoints->GetMeshList().GetNext(Pos);
-//
-//        if (WayPointPatch->GetIndexNo() < m_FromIndex || WayPointPatch->GetIndexNo() > m_ToIndex) continue;
-//
-//        bool showOnece = true; // show the Z < 0 once
-//
-//        for (GLKPOSITION Pos = WayPointPatch->GetNodeList().GetHeadPosition(); Pos;) {
-//            QMeshNode* Node = (QMeshNode*)WayPointPatch->GetNodeList().GetNext(Pos);
-//            double X = Node->m_XYZBCE(0); double Y = Node->m_XYZBCE(1); double Z = Node->m_XYZBCE(2);
-//            double B = Node->m_XYZBCE(3); double C = Node->m_XYZBCE(4); double E = Node->m_XYZBCE(5);
-//            int F = (int)Node->m_F;
-//
-//            if (WayPointPatch->GetIndexNo() == 0) E *= 1.0; // increase extrusion of 1st layer
-//            //if (WayPointPatch->GetIndexNo() == m_FromIndex) E *= 1.04;// increase the extrusion of the first printed layer
-//            if (WayPointPatch->is_SupportLayer) E *= 0.6; // decrease extrusion of support layer (temp)
-//
-//            // check the huge change of C angle
-//            if (Node->GetIndexNo() != 0)
-//            {
-//                GLKPOSITION prevPos = WayPointPatch->GetNodeList().Find(Node)->prev;
-//                QMeshNode* prevNode = (QMeshNode*)WayPointPatch->GetNodeList().GetAt(prevPos);
-//
-//                double C_prev = prevNode->m_XYZBCE(4);
-//
-//                if (fabs(C - C_prev) > 300
-//                    && prevNode->Jump_preSecEnd == false && Node->Jump_nextSecStart == false) {
-//
-//                    std::cerr << "fabs(C - C_prev) ERROR! " << fabs(C - C_prev) << std::endl;
-//                    std::cout << "WayPointPatch->GetIndexNo() " << WayPointPatch->GetIndexNo() << std::endl;
-//                }
-//
-//            }
-//            // check the negative Z motion
-//            if (Z < -(h - 10) && showOnece) {
-//                std::cout << "Layer: " << WayPointPatch->GetIndexNo() << " Z < -h hit the bottom " << std::endl;
-//                showOnece = false;
-//            }
-//
-//            // Record the max Z for security consideration (rest layers)
-//            if (Z > Z_max) { Z_max = Z; }
-//
-//            //---------------------------------------------------------------------------------------------------------------------------------
-//            // meed to be verified
-//            B = -B; C = -C;
-//            //---------------------------------------------------------------------------------------------------------------------------------
-//
-//            // Add some auxiliary G code
-//            if (Node->GetIndexNo() == 0) {// for the 1st point
-//
-//                /*********************Added by Neelotpal**********************/
-//                double X1, Y1, Z1;
-//                double dz = cos(B * PI / 180.0);
-//                double dy = sin(B * PI / 180.0);
-//
-//                X1 = X;
-//                Y1 = Y + moveBack_dist * dy;
-//                Z1 = Z + moveBack_dist * dz;
-//
-//                double X2, Y2, Z2;
-//                X2 = X;
-//                Y2 = Y + moveRetn_dist * dy;
-//                Z2 = Z + moveRetn_dist * dz;
-//                //if (Z1 < lowZ) std::cout << Z1 << " " << "Low Z warning!!!\n";
-//
-//                //if (Z1 < lowZ) std::cout << Z1 << " " << "Low Z warning!!!\n";
-//                std::fprintf(fp, "G1 Z%.2f F%d\n", Z_home, F_Retract);
-//                std::fprintf(fp, "G1 X%.2f Y%.2f B%.2f C%.2f F%d\n", X1, Y1, B, C, F_Retract);
-//                std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f F%d\n", X1, Y1, Z1, F_Retract);
-//                std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f F%d\n", X2, Y2, Z2, F_Retract);
-//                /*********************************************************/
-//
-//                // move to start of printing location
-//                //std::fprintf(fp, "G1 X%.2f Y%.2f B%.2f C%.2f F%d\n", X, Y, B, C, F_G1_move);
-//                // slowly lower for printing
-//                //std::fprintf(fp, "G1 Z%.2f F%d\n", (Z_max + Z_compensateUpDistance), F_G1_move);
-//                // zero extruded length(set E axis to 0)
-//                std::fprintf(fp, "G92 A0\n");
-//                std::fprintf(fp, "G1 A%.2f F%d\n", E_PumpCompensateL1, F_PumpCompensate);
-//                std::fprintf(fp, "G92 A0\n");
-//                std::fprintf(fp, "G1 F%d\n", F_G1_1stlayer);
-//
-//                std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n", X, Y, Z, B, C, E, F);
-//
-//                //add by tianyu 10/04/2022
-//                //output the insert information
-//
-//                if (Node->insertNodesInfo.size() != 0) {
-//                    std::cout << "\n\n I am here! \n" << std::endl;
-//                    std::cout << "Node->insertNodesInfo.size()" << Node->insertNodesInfo.size() << std::endl;
-//                    for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
-//                        std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n",
-//                            Node->insertNodesInfo[i](0), Node->insertNodesInfo[i](1), Node->insertNodesInfo[i](2),
-//                            -Node->insertNodesInfo[i](3), -Node->insertNodesInfo[i](4), Node->insertNodesInfo[i](5)), F;
-//                    }
-//                }
-//            }
-//            else {
-//                std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n", X, Y, Z, B, C, E, F);
-//
-//                //add by tianyu 10/04/2022
-//                //output the insert information
-//
-//                if (Node->insertNodesInfo.size() != 0) {
-//                    std::cout << "\n\n I am here! \n" << std::endl;
-//                    std::cout << "Node->insertNodesInfo.size()" << Node->insertNodesInfo.size() << std::endl;
-//                    for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
-//                        std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n",
-//                            Node->insertNodesInfo[i](0), Node->insertNodesInfo[i](1), Node->insertNodesInfo[i](2),
-//                            -Node->insertNodesInfo[i](3), -Node->insertNodesInfo[i](4), Node->insertNodesInfo[i](5), F);
-//                    }
-//                }
-//
-//                /******************Added by Neelotpal*************/
-//                //For retraction after end of layer/jumpPatch
-//                if (Node->Jump_preSecEnd || Node->GetIndexNo() == WayPointPatch->GetNodeNumber() - 1) {
-//
-//                    double dz = cos(PI * B / 180.0);
-//                    double dy = sin(PI * B / 180.0);
-//                    double X1 = X;
-//                    double Y1 = Y + moveBack_dist * dy; //change this number to match the model
-//                    double Z1 = Z + moveBack_dist * dz;
-//
-//                    std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f F%d\n", X1, Y1, Z1, F_Retract);
-//                    std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f F%d\n", X1, Y1, Z_home, F_Retract);
-//                }
-//
-//                /************************************************/
-//            }
-//        }
-//    }
-//
-//    std::fprintf(fp, "G92 A0\n");
-//    std::fprintf(fp, "G1 A%.2f F%d\n", E_PumpBack, F_G1_move); // PumpBack
-//    std::fprintf(fp, "G1 Z%.2f F%d\n", Z_home, F_G1_move); // return to the home point Z_home
-//    std::fprintf(fp, "G1 X0.0 Y0.0 B0.0 C0.0 F%d\n", F_G1_move);
-//    std::fprintf(fp, "M30\n");// Stop all of the motion
-//
-//    std::fclose(fp);
-//
-//    std::cout << "------------------------------------------- " << GcodeDir << " Gcode Write Finish!\n" << std::endl;
-//}
 
 //backup of writeGcode (myself)
 
@@ -3161,7 +2736,6 @@ void GcodeGeneration::writeGcode(std::string GcodeDir) {
             int F = (int)Node->m_F;
 
             if (WayPointPatch->GetIndexNo() == 0) E *= 1.0; // increase extrusion of 1st layer
-            //if (WayPointPatch->GetIndexNo() == m_FromIndex) E *= 1.04;// increase the extrusion of the first printed layer
             if (WayPointPatch->is_SupportLayer) E *= 0.6; // decrease extrusion of support layer (temp)
 
             // check the huge change of C angle
@@ -3218,7 +2792,6 @@ void GcodeGeneration::writeGcode(std::string GcodeDir) {
                     std::fprintf(fp, "G1 A%.2f F%d\n", E_PumpBack, F_PumpBack);
                     std::fprintf(fp, "G92 A0\n");
                     //// return to the safe point Z_max + Z_high (move this to front of retraction of extrusion)
-                    //std::fprintf(fp, "G1 Z%.2f F%d\n", (Z_max + Z_high), F_G1_move);
                     // move to start of printing location
                     std::fprintf(fp, "G1 X%.2f Y%.2f B%.2f C%.2f F%d\n", X, Y, B, C, F_G1_move);
                     // slowly lower for printing
@@ -3250,7 +2823,6 @@ void GcodeGeneration::writeGcode(std::string GcodeDir) {
                 //output the insert information
 
                 if (Node->insertNodesInfo.size() != 0) {
-                    //std::cout << "\n\n I am here! \n" << std::endl;
                     std::cout << "Node->insertNodesInfo.size()" << Node->insertNodesInfo.size() << std::endl;
                     for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
                         std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n",
@@ -3262,9 +2834,6 @@ void GcodeGeneration::writeGcode(std::string GcodeDir) {
             else {
                 // Consider the waypoints with too large Length //OR large Singularity areas
                 if (Node->Jump_nextSecStart
-                    //|| Node->isSingularSecEndNode 	
-                    //|| Node->isCollisionStart 	|| Node->isCollisionEnd 
-                    //|| Node->isNegZStart || Node->isNegZEnd
                     || Node->is_PiFlip_JumpEnd
                     ) {
 
@@ -3293,7 +2862,6 @@ void GcodeGeneration::writeGcode(std::string GcodeDir) {
                 //output the insert information
 
                 if (Node->insertNodesInfo.size() != 0) {
-                    //std::cout << "\n\n I am here! \n" << std::endl;
                     std::cout << "Node->insertNodesInfo.size()" << Node->insertNodesInfo.size() << std::endl;
                     for (int i = 0; i < Node->insertNodesInfo.size(); i++) {
                         std::fprintf(fp, "G1 X%.2f Y%.2f Z%.2f B%.2f C%.2f A%.2f F%d\n",
@@ -3339,7 +2907,6 @@ void GcodeGeneration::readGcodeFile(Eigen::MatrixXf& Gcode_Table, std::string Fi
         lines++;
     }
     std::fclose(fp);
-    //std::cout << lines << std::endl;
 
     fp = fopen(targetFilename, "r");
     Gcode_Table = Eigen::MatrixXf::Zero(lines, 6);
@@ -3349,7 +2916,6 @@ void GcodeGeneration::readGcodeFile(Eigen::MatrixXf& Gcode_Table, std::string Fi
         double newLayerFlag = 0.0;// DOUBLE type is for the compactness of data structure
 
         fgets(linebuf, 255, fp);
-        //std::cout << linebuf;
 
         std::string str = linebuf;
         std::string::size_type position_X = str.find("X");  std::string::size_type position_Y = str.find("Y");
@@ -3357,7 +2923,6 @@ void GcodeGeneration::readGcodeFile(Eigen::MatrixXf& Gcode_Table, std::string Fi
         std::string::size_type position_B = str.find("B");	std::string::size_type position_C = str.find("C");
         std::string::size_type position_E = str.find("A");	std::string::size_type position_F = str.find("F");
 
-        //std::cout << position_X << " " << position_Y << " " << position_Z << " " << position_B << " " << position_C << std::endl;
 
         std::string::size_type GFlag = str.find("G1");
         if (GFlag != std::string::npos) {
@@ -3444,13 +3009,9 @@ void GcodeGeneration::readGcodeFile(Eigen::MatrixXf& Gcode_Table, std::string Fi
                 newLayerFlag = 1.0;
             }
             // test for special case
-            // else { cout << "------------------------------------------ some special case" << endl; }
 
         }
         // test for special case
-        // else { cout << "------------------------------------------ some special case" << endl; }
-        //std::cout << "X: " << machine_X << " Y: " << machine_Y << " Z: " << machine_Z
-        //	<< " B: " << machine_B << " C: " << machine_C << std::endl << std::endl;
 
         Gcode_Table.row(i) << machine_X, machine_Y, machine_Z, -machine_B, -machine_C, newLayerFlag;
     }
@@ -3494,7 +3055,6 @@ void GcodeGeneration::readGcodeFile_newConfig(Eigen::MatrixXf& Gcode_Table, std:
         lines++;
     }
     std::fclose(fp);
-    //std::cout << lines << std::endl;
 
     fp = fopen(targetFilename, "r");
     Gcode_Table = Eigen::MatrixXf::Zero(lines, 6);
@@ -3504,7 +3064,6 @@ void GcodeGeneration::readGcodeFile_newConfig(Eigen::MatrixXf& Gcode_Table, std:
         double newLayerFlag = 0.0;// DOUBLE type is for the compactness of data structure
 
         fgets(linebuf, 255, fp);
-        //std::cout << linebuf;
 
         std::string str = linebuf;
         std::string::size_type position_X = str.find("X");  std::string::size_type position_Y = str.find("Y");
@@ -3512,7 +3071,6 @@ void GcodeGeneration::readGcodeFile_newConfig(Eigen::MatrixXf& Gcode_Table, std:
         std::string::size_type position_B = str.find("B");	std::string::size_type position_C = str.find("C");
         std::string::size_type position_E = str.find("A");	std::string::size_type position_F = str.find("F");
 
-        //std::cout << position_X << " " << position_Y << " " << position_Z << " " << position_B << " " << position_C << std::endl;
 
         std::string::size_type GFlag = str.find("G");
         if (GFlag != std::string::npos) {
@@ -3587,13 +3145,9 @@ void GcodeGeneration::readGcodeFile_newConfig(Eigen::MatrixXf& Gcode_Table, std:
                 newLayerFlag = 1.0;
             }
             // test for special case
-            // else { cout << "------------------------------------------ some special case" << endl; }
 
         }
         // test for special case
-        // else { cout << "------------------------------------------ some special case" << endl; }
-        //std::cout << "X: " << machine_X << " Y: " << machine_Y << " Z: " << machine_Z
-        //	<< " B: " << machine_B << " C: " << machine_C << std::endl << std::endl;
 
         Gcode_Table.row(i) << machine_X, machine_Y, machine_Z, -machine_B, -machine_C, newLayerFlag;
     }
@@ -3614,50 +3168,4 @@ void GcodeGeneration::readGcodeFile_newConfig(Eigen::MatrixXf& Gcode_Table, std:
 
     this->_readCncData(3);
 }
-
-// initial method only IK
-void GcodeGeneration::cal_XYZBCE_test() {
-
-    for (GLKPOSITION Pos = m_Waypoints->GetMeshList().GetHeadPosition(); Pos;) {
-        QMeshPatch* WayPointPatch = (QMeshPatch*)m_Waypoints->GetMeshList().GetNext(Pos);
-
-        // give the message of XYZBC
-        for (GLKPOSITION Pos = WayPointPatch->GetNodeList().GetHeadPosition(); Pos;) {
-            QMeshNode* Node = (QMeshNode*)WayPointPatch->GetNodeList().GetNext(Pos);
-
-            //cal E
-            Node->m_XYZBCE(5) = 0.25 * Node->m_DHW(0);
-            //cal BC
-            double rad_B, rad_C;
-            double nx, ny, nz;
-            nx = Node->m_printNor(0); ny = Node->m_printNor(1); nz = Node->m_printNor(2);
-            rad_B = -acos(nz);//rad
-            rad_C = atan2(nx, ny); //rad
-            //cal XYZ
-            double px, py, pz;
-            px = Node->m_printPos(0); py = Node->m_printPos(1); pz = Node->m_printPos(2);
-
-            Node->m_XYZBCE(0) = px * cos(rad_C) - py * sin(rad_C);
-            Node->m_XYZBCE(1) = px * sin(rad_C) + py * cos(rad_C) - h * sin(rad_B);
-            Node->m_XYZBCE(2) = pz - h * (1 - cos(rad_B));
-            //record BC_deg
-            Node->m_XYZBCE(3) = ROTATE_TO_DEGREE(rad_B);
-            Node->m_XYZBCE(4) = ROTATE_TO_DEGREE(rad_C);
-        }
-    }
-
-    //absolute extrusion mode
-    for (GLKPOSITION Pos = m_Waypoints->GetMeshList().GetHeadPosition(); Pos;) {
-        QMeshPatch* WayPointPatch = (QMeshPatch*)m_Waypoints->GetMeshList().GetNext(Pos);
-
-        double absolute_E = 0.0;
-        // give the message of absolute extrusion 
-        for (GLKPOSITION Pos = WayPointPatch->GetNodeList().GetHeadPosition(); Pos;) {
-            QMeshNode* Node = (QMeshNode*)WayPointPatch->GetNodeList().GetNext(Pos);
-
-            Node->m_XYZBCE(5) = absolute_E + Node->m_XYZBCE(5);
-            absolute_E = Node->m_XYZBCE(5);
-        }
-    }
-    std::cout << "------------------------------------------- Method 1 :XYZBC calculation Finish!" << std::endl;
-}
+

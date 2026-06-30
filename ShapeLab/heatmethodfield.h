@@ -19,7 +19,6 @@ public:
     void compBoundaryHeatKernel();
     void compZigZagHeatKernel();
     void compZigZagFieldValue();
-    //void inputStressFieldValue();
 
     void runHeatMethod();
     void planeCutSelection(double direction[]);
@@ -39,7 +38,6 @@ private:
     void _initBoundaryHeatKernel();
     void _initZigZagHeatKernel();
 
-    //int detectGenus();
 
     void initialMeshIndex();
     void heatMethodPreProcess();

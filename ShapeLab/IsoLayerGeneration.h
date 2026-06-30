@@ -11,22 +11,12 @@ public:
 
     void generateIsoSurface(PolygenMesh* isoSurface, int layerNum);
     void smoothingIsoSurface(PolygenMesh* isoSurface);
-    bool planeCutSurfaceMesh_delete(QMeshPatch* surfaceMesh);
-    void outputSurfaceMesh(PolygenMesh* isoSurface, bool isRun);
-    void output_split_SurfaceMesh(PolygenMesh* isoSurface, bool isRun);
 
-    void generateIsoSurface_support(
-        PolygenMesh* isoSurface, QMeshPatch* patch_supportTet, int layerNum);
     void generateIsoSurface_adaptiveDistanceControl(
         PolygenMesh* isoSurface, double minLayerHight, double maxLayerHight);
 
 private:
     QMeshPatch* _generatesingleIsoSurface(double isoValue, PolygenMesh* isoSurface);
-    QMeshPatch* _generatesingleIsoSurface_support
-    (double isoValue, PolygenMesh* isoSurface);
-    int _remove_allFile_in_Dir(std::string dirPath);
-    void _output_OneSurfaceMesh(QMeshPatch* isoSurface, std::string path);
-    bool _splitSingleSurfacePatch_detect(QMeshPatch* each_layer);
 
 
     void _insertLayerToSurfaceSet_smooth(QMeshPatch* layer, int smmothItertime,
