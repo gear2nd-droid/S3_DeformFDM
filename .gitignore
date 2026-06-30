@@ -1,0 +1,30 @@
+# ============================================================
+#  Build artifacts (Visual Studio / Qt / MSBuild)
+#  NOTE: kept intentionally explicit so that data files
+#  (DataSet/**/*.obj), prebuilt dependency libs
+#  (ThirdPartyDependence/glut/*.Lib) and Eigen debugger
+#  helpers (ThirdPartyDependence/eigen3/debug/) stay tracked.
+# ============================================================
+
+# --- Visual Studio IDE cache & per-user state ---
+.vs/
+*.vcxproj.user
+
+# --- Project module build output ---
+GLKLib/debug/
+GLKLib/release/
+GLKLib/x64/
+GLKLib/GeneratedFiles/
+
+QMeshLib/debug/
+QMeshLib/release/
+QMeshLib/x64/
+QMeshLib/GeneratedFiles/
+
+ShapeLab/debug/
+ShapeLab/release/
+ShapeLab/x64/
+ShapeLab/GeneratedFiles/
+
+# --- Eigen CMake build tree (vendored third-party) ---
+ThirdPartyDependence/eigen3/out/
